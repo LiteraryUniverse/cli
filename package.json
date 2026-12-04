@@ -26,12 +26,12 @@
   "dependencies": {
     "@literary-universe/sdk": "github:LiteraryUniverse/sdk-typescript#d4de9d756499296f7ed0eea803ecda900579c387",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "typescript": "5.9.3"
   },
   "repository": {
