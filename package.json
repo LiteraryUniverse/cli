@@ -24,7 +24,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@literary-universe/sdk": "github:LiteraryUniverse/sdk-typescript#d4de9d756499296f7ed0eea803ecda900579c387",
+    "@literary-universe/sdk": "0.6.1",
     "@modelcontextprotocol/sdk": "1.32.2",
     "sharp": "0.35.6",
     "yaml": "2.9.1",
