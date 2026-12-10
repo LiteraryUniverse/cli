@@ -25,11 +25,15 @@ For each scene or chapter, check:
 
 ## Report
 
-- Lead with the one or two problems that matter most, then the rest in order of priority.
+- Sort the findings into three levels:
+  - **Obvious**: a reader would notice. A scene where nothing changes, a promise the text never keeps, a choice nothing motivates.
+  - **Worth a look**: probably a problem, depending on what the author intends.
+  - **Detail**: polish that can wait.
 - Cite the exact passage for every finding. No finding without a quotation.
 - Separate errors, questions and optional craft choices. A deliberate repetition, an exposition block or slow character growth may be the author's intent; ask before calling it a fault.
 - Describe what the manuscript communicates, then what the author's notes say they intended. Report the gap, not a guess at the fix.
 - Suggest revision priorities. Do not draft replacement prose, scenes or dialogue unless the author asks for it.
+- When the author asks for fixes, write the scope first: which findings, which passages. Change those passages and leave every other sentence as it is. A passage gets two attempts; after the second, give the author both versions and the finding.
 - When the author asks you to write text into a chapter, set `ai_model: <your exact model id>` in that note's frontmatter before `lu sync`, or pass `--ai-model` / `aiModel` when you save through the CLI or MCP. Never remove an existing `ai_model`.
 - Note what you did not read.
 

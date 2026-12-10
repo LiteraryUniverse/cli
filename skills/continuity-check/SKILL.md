@@ -27,6 +27,10 @@ Separate established facts from beliefs, rumours, lies and plans. A character be
 ## Report
 
 - One finding per contradiction, with both sources quoted and where each lives (chapter and language, or entry name and field).
+- Sort the findings into three levels:
+  - **Obvious**: a reader would notice. Two established facts that cannot both be true.
+  - **Worth a look**: probably a problem, depending on what the author intends.
+  - **Detail**: a small mismatch few readers would catch, such as an eye colour mentioned once.
 - Keep both versions in the finding. Never pick a winner or propose which one is true.
 - A missing explanation is a question for the author, not a contradiction.
 - Mark coverage: which chapters, languages and entries you read, and what you skipped.
