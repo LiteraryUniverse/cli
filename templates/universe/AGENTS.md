@@ -102,8 +102,12 @@ ai_images:
 - An image the author removes on Literary Universe loses its lines in the
   note on the next sync. Its file stays in the folder; delete it only when
   the author says so.
-- This folder does not make images. Do that with the author's own image
-  tools, then put the result here.
+- This folder does not make images. The author's image service runs as its
+  own MCP server beside `literary-universe` in `.mcp.json`, or as their own
+  tool; put its result here.
+- For an image a service made, keep the prompt and the names of the reference
+  files in a note beside it (a note without `lu_kind` is not synced), so the
+  image can be made again.
 
 ## Universe notes and story overview notes
 
