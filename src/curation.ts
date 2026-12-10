@@ -1,7 +1,9 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import type { LiteraryUniverseClient } from '@literary-universe/sdk'
-import { LiteraryUniverseApiError } from '@literary-universe/sdk'
+import { IMAGE_POLICY, LiteraryUniverseApiError } from '@literary-universe/sdk'
+import { prepareImage } from '@literary-universe/sdk/images'
+import { readBounded } from './images.js'
 
 type CurationArgs = {
 	baseUrl: string
@@ -24,6 +26,8 @@ type CurationArgs = {
 		first?: string
 		after?: string
 		file?: string
+		field?: string
+		remove?: boolean
 		'ai-generated'?: boolean
 		'ai-model'?: string
 		'expected-version'?: string
@@ -302,6 +306,7 @@ const ENTRY_VERBS = new Set([
 	'create',
 	'update',
 	'translate',
+	'image',
 	'publish',
 	'unpublish',
 	'delete',
@@ -360,6 +365,8 @@ function entryCommands(client: LiteraryUniverseClient, args: CurationArgs) {
 					expectedVersion: input.expectedVersion,
 				})(() => client.translateEncyclopediaEntry(input))
 		}
+		case 'image':
+			return () => entryImage(client, args, id)
 		case 'publish':
 			return entryRelease(client, args, id)
 		case 'unpublish':
@@ -373,6 +380,44 @@ function entryCommands(client: LiteraryUniverseClient, args: CurationArgs) {
 					client.deleteEncyclopediaEntry({ id }),
 				)
 	}
+}
+
+/**
+ * Sets or removes an entry's cover, or with --field one of its image fields.
+ * The file is fitted to the upload limits; the same file sent again names the
+ * same upload.
+ */
+async function entryImage(
+	client: LiteraryUniverseClient,
+	args: CurationArgs,
+	id: string,
+) {
+	const { field, remove, file } = args.values
+	const aiModel = args.values['ai-model']
+	const change = (fileId: string | null) =>
+		field === undefined
+			? { coverFileId: fileId, ...given({ coverAiModel: aiModel }) }
+			: { imageFields: [{ title: field, fileId, ...given({ aiModel }) }] }
+	const save = (fileId: string | null) =>
+		planned(args, remove ? 'entry-image-remove' : 'entry-image', {
+			id,
+			field: field ?? 'cover',
+			fileId,
+		})(() => client.updateEncyclopediaEntry({ id, changes: change(fileId) }))
+	if (remove) return save(null)
+	const image = await prepareImage(
+		readBounded(required(file), IMAGE_POLICY.maxSourceBytes),
+		'encyclopedia-image',
+	)
+	const uploaded = await client.uploadImage({
+		bytes: image.bytes,
+		type: image.type,
+		policyVersion: image.policyVersion,
+		purpose: 'encyclopedia-image',
+		targetId: id,
+		operationId: createHash('sha256').update(image.bytes).digest('hex'),
+	})
+	return save(uploaded.fileId)
 }
 
 /** Releases one edition at the version given, or at the one it has now. */

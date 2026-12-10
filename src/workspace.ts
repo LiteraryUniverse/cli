@@ -27,6 +27,7 @@ import {
 	vaultStatus,
 	writeVaultConfig,
 } from '@literary-universe/sdk/vault'
+import { prepareImage } from '@literary-universe/sdk/images'
 import { parse, stringify } from 'yaml'
 
 // dist/workspace.js → the package root, where templates/ and skills/ ship.
@@ -81,6 +82,15 @@ export function folderFiles(root: string): VaultFiles {
 			await rename(inside(from), target)
 		},
 		exists: async (path) => existsSync(inside(path)),
+		readBytes: (path) =>
+			readFile(inside(path)).catch((error) =>
+				error?.code === 'ENOENT' ? undefined : Promise.reject(error),
+			),
+		async writeBytes(path, bytes) {
+			const full = inside(path)
+			await mkdir(dirname(full), { recursive: true })
+			await writeFile(full, bytes)
+		},
 	}
 }
 
@@ -122,6 +132,7 @@ export async function syncFolder(
 		yaml,
 		scope: config.scope,
 		language: config.language,
+		prepareImage,
 	})
 }
 
@@ -270,6 +281,7 @@ export async function initWorkspace(
 		yaml,
 		scope: config.scope,
 		language: config.language,
+		prepareImage,
 	})
 	const written: Written = []
 	const args = ['mcp', '--url', input.baseUrl]

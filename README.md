@@ -164,6 +164,8 @@ A universe folder looks like this. A story folder is the content of one
 | `Stories/<title>/01 Title.md`, `01 Title.<lang>.md` | One note per chapter and language. `title` renames the chapter, `sequence` (from 1) moves it. |
 | `Encyclopedia/<category>/<name>.md`, `<name>.<lang>.md` | Entries: the summary, then a `## Field` section per text field (`## Field (private)` for private ones). `parent` and `related` are `[[wikilinks]]`; the folder is the category. |
 | `Comics/<title>.md` | Comic details. Read only. |
+| `Universe.webp`, `Stories/<title>/Story.webp` | The covers, named by `cover` in their note. |
+| `Encyclopedia/<category>/<name>.webp`, `<name> - <field>.png` | An entry's cover and its image fields, named by `cover` and `images` in the entry's note. |
 
 Notes keep their sync state in `lu_*` frontmatter fields, which nobody should
 edit; the body and the other fields are the author's. Notes can be renamed and
@@ -194,7 +196,13 @@ contacting the server.
   `<name> (Literary Universe).md`. Merge by hand and delete the copy; the note
   is not pushed while the copy exists.
 - Deleting a note deletes nothing on Literary Universe; the next sync brings
-  it back.
+  it back. The same goes for an image file.
+- A new or changed image file named in a note is uploaded: `cover: "[[file]]"`
+  for a cover, `images: { <field title>: "[[file]]" }` for an entry's image
+  fields. Name the model under `ai_images: { <file>: <model> }` when an AI made
+  it. `lu_images` keeps each file's ID and URL on Literary Universe, so an
+  image stays attached there whatever happens to the file. Sync never removes
+  an image; use `lu entry image --remove`.
 - `ai_model` in a note's frontmatter is sent with every write of that note and
   marks the text as written by that model.
 - Syncing never publishes or releases anything.
@@ -529,6 +537,10 @@ lu image prepare --file original.png --purpose story-cover --output prepared.png
 lu image prepare --file original.png --purpose universe-cover --output square.webp --crop 0,100,800,800 --format webp
 lu image upload CHAPTER_ID --file scene.png --purpose chapter-image --policy-version 1 --operation-id ASSET_ID
 lu image cover story STORY_ID --file prepared.png
+lu image download https://files.example/author/abc.webp --output abc.webp
+lu entry image ENTRY_ID --file portrait.png
+lu entry image ENTRY_ID --file map.png --field "Map" --ai-model MODEL_ID
+lu entry image ENTRY_ID --remove --field "Map"
 ```
 
 Preparation can run offline without a key, using the bundled policy when
@@ -543,7 +555,13 @@ operation ID to resume an interrupted upload. LU checks the current policy and
 authorization; fetch a changed policy and prepare a new operation when required.
 Uploads create public assets; changing published content is a separate
 operation. `lu image cover story|universe|comic` replaces a cover directly; the server
-crops it to the cover shape. Purpose/target mapping and finite quotas are documented in
+crops it to the cover shape. `lu entry image` fits the file to the encyclopedia image limits, uploads it and
+sets it as the entry's cover, or with `--field` as that image field (a new
+title adds a public image field). `--ai-model` names the model that made the
+image, which readers see. `lu entry ENTRY_ID` lists the cover and each image
+field with its `fileId` and `url`; `lu image download` saves one to a new file.
+In a synced folder, `lu sync` does all of this for the image files beside the
+notes. Purpose/target mapping and finite quotas are documented in
 the [SDK image reference](https://github.com/LiteraryUniverse/sdk-typescript#images). Body/decode limits apply in addition to the HTTP request timeout.
 
 ## Create a story

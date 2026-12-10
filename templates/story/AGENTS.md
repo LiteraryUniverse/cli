@@ -49,6 +49,14 @@ is set. The MCP server already includes this option.
   it back. Removing a chapter needs `lu chapter remove` and the author's
   go-ahead.
 
+## Images
+
+The story's cover is `Story.webp` beside `Story.md`, which names it as
+`cover: "[[Story.webp]]"`. To replace it, change the file or name another one
+there; the next `lu sync` uploads it, and Literary Universe crops it to the
+cover shape (2:3). `lu_images` holds the cover's address on Literary Universe.
+Deleting the file or the line brings the cover back on the next sync.
+
 ## Overview notes
 
 The author's intent for the story lives in its overview notes, the Overview

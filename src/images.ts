@@ -143,6 +143,15 @@ async function cover(client: LiteraryUniverseClient, args: ImageArgs) {
 	return client.setCover({ kind, id, bytes, type: imageType(bytes) })
 }
 
+async function download(client: LiteraryUniverseClient, args: ImageArgs) {
+	const { bytes, type } = await client.downloadImage(
+		required(args.positionals[2]),
+	)
+	const file = required(args.values.output)
+	writeFileSync(file, bytes, { flag: 'wx' })
+	return { file, type, size: bytes.byteLength }
+}
+
 export async function imageCommand(
 	client: LiteraryUniverseClient,
 	args: ImageArgs,
@@ -151,5 +160,6 @@ export async function imageCommand(
 	if (args.positionals[1] === 'policy') return client.imagePolicy()
 	if (args.positionals[1] === 'upload') return upload(client, args)
 	if (args.positionals[1] === 'cover') return cover(client, args)
-	invalid('Use lu image prepare, policy, upload or cover')
+	if (args.positionals[1] === 'download') return download(client, args)
+	invalid('Use lu image prepare, policy, upload, cover or download')
 }
