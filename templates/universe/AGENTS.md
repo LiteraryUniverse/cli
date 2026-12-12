@@ -28,6 +28,26 @@ help with their writing and worldbuilding.
 Notes without `lu_kind` in their frontmatter are not synced; the author can
 keep their own notes here.
 
+## Project memory
+
+Two notes at the root of this folder carry what a new session cannot know.
+Neither has `lu_kind`, so sync leaves them alone. Create one when it is
+missing.
+
+- `RULES.md`: what the author has settled. Naming, things to avoid and
+  lessons from earlier sessions hold for the whole universe. Viewpoint, tense
+  and voice belong to one story: keep them under a heading with that story's
+  title. Read the note at the start of every session. Add a rule when the
+  author settles one, in their words; change or remove one only with their
+  go-ahead.
+- `HISTORY.md`: a dated log, newest last. Each entry names the story or the
+  part of the encyclopedia it is about, and says what was done, what the
+  author decided and what is open. At the start of a session read the last
+  few entries about what you are asked to work on; append one at its end.
+
+Keep a session to one chapter or one review pass, then log it and start a new
+one. The two notes carry what the next session needs.
+
 ## Working loop
 
 For every CLI command below, append `--url` with the deployment URL in the
@@ -70,23 +90,6 @@ is set. The MCP server already includes this option.
 - Deleting a note deletes nothing on Literary Universe; the next sync brings
   it back. Removing chapters or entries needs `lu chapter remove` or
   `lu entry delete` and the author's go-ahead.
-
-## Project memory
-
-Two notes at the root of this folder carry what a new session cannot know.
-Neither has `lu_kind`, so sync leaves them alone. Create one when it is
-missing.
-
-- `RULES.md`: what the author has settled. Viewpoint, tense, voice, naming,
-  things to avoid, and lessons from earlier sessions. Read it at the start of
-  every session. Add a rule when the author settles one, in their words;
-  change or remove one only with their go-ahead.
-- `HISTORY.md`: a dated log, newest last. Each entry says what was done, what
-  the author decided and what is open. Read the last few entries at the start
-  of a session and append one at its end.
-
-Keep a session to one chapter or one review pass, then log it and start a new
-one. The two notes carry what the next session needs.
 
 ## Universe notes and story overview notes
 
