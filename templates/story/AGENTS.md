@@ -44,12 +44,15 @@ For every CLI command below, append `--url` with the deployment URL in the
 `literary-universe` server's arguments in `.mcp.json`, even when `LU_BASE_URL`
 is set. The MCP server already includes this option.
 
-1. `lu sync` before you start, so the notes match Literary Universe.
+1. `lu status`, then `lu sync` before you start, so the notes match Literary
+   Universe. When status lists edits from before this conversation, tell the
+   author what the sync will send and ask first.
 2. Edit the notes.
 3. `lu status` lists what the next sync will push, without contacting the
    server.
 4. `lu sync` again when you are done. It saves your edits on Literary
-   Universe as drafts and brings in changes made there.
+   Universe as drafts and brings in changes made there. A cover is the
+   exception, see Images.
 
 ## Editing notes
 
@@ -66,6 +69,24 @@ is set. The MCP server already includes this option.
 - Deleting a note deletes nothing on Literary Universe; the next sync brings
   it back. Removing a chapter needs `lu chapter remove` and the author's
   go-ahead.
+
+## Images
+
+The story's cover is `Story.webp` beside `Story.md`, which names it as
+`cover: "[[Story.webp]]"`. To replace it, change the file or name another one
+there; the next `lu sync` uploads it, and Literary Universe crops it to the
+cover shape (2:3). JPEG, PNG and WebP are accepted, whatever the file is
+called. The cover goes as it is and is refused over 5 MiB; fit a larger one
+first with
+`lu image prepare --file <source> --purpose story-cover --output <new-file>`.
+That command does not crop by itself: for an image that is not 2:3, add
+`--crop <left>,<top>,<width>,<height>` with an area of that shape.
+`lu_images` holds the cover's address on Literary Universe. Deleting
+the file or the line takes nothing off Literary Universe; a later sync brings
+the cover back. Literary Universe keeps no AI disclosure for a cover, so the
+note takes no `ai_images` line; tell the author when an AI made the cover.
+A cover is not a draft: readers of a published story see a replaced cover as
+soon as it syncs, so ask the author first.
 
 ## Overview notes
 
@@ -104,7 +125,7 @@ through the CLI or the MCP server instead, pass `--ai-model <your model id>`
 
 - Never publish or release anything without the author's explicit go-ahead in
   this conversation. `lu sync` saves drafts, and saving a draft is not
-  publishing.
+  publishing; a replaced cover is the exception (see Images).
 - The `literary-universe` MCP server (`.mcp.json`) offers the same operations
   as the CLI, plus story, universe and encyclopedia lookups. Its publish tools
   need `confirm: true`; without it they only report what would be published.
