@@ -29,7 +29,7 @@ Separate established facts from beliefs, rumours, lies and plans. A character be
 - One finding per contradiction, with both sources quoted and where each lives (chapter and language, or entry name and field).
 - Sort the findings into three levels:
   - **Obvious**: two established facts that cannot both be true, where a scene or the plot rests on one of them.
-  - **Worth a look**: may be a contradiction, depending on what the author intends: a belief against a fact, an entry that may be out of date.
+  - **Worth a look**: may be a contradiction, depending on what the author intends: narration that states a character's belief as fact, an entry that may be out of date.
   - **Detail**: two established facts that cannot both be true and that nothing rests on, such as an eye colour mentioned once.
 - Keep both versions in the finding. Never pick a winner or propose which one is true.
 - A missing explanation is a question for the author, not a contradiction.

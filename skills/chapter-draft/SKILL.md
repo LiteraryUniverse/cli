@@ -40,9 +40,9 @@ Done when the chapter covers the brief's change from start to end.
 
 Read the draft against the brief, `RULES.md` and the entries named in the brief. Sort every finding into three levels, each with the passage quoted:
 
-- **Obvious**: a reader would notice. A fact that contradicts an entry or an earlier chapter, a broken rule from `RULES.md`, a wrong name, a scene where nothing changes.
+- **Obvious**: a reader would notice. A contradiction with an entry or an earlier chapter that a scene or the plot rests on, a broken rule from `RULES.md`, a wrong name, a scene where nothing changes.
 - **Worth a look**: probably a problem, depending on what the author intends.
-- **Detail**: polish that can wait.
+- **Detail**: polish that can wait, and a contradiction nothing rests on, such as an eye colour mentioned once.
 
 Done when every entry and rule from the brief has been checked against the draft and the findings are shown to the author.
 
@@ -56,4 +56,8 @@ Done when each finding in the scope is fixed or handed back.
 
 ## 6. Close
 
-Append an entry to `HISTORY.md`: the date, the story, what was drafted, what the author decided, what is open. The next chapter starts in a new session, which reads `RULES.md` and `HISTORY.md` instead of this conversation.
+Go through every `[?]` left in the chapter with the author. One they answer is written in; one they leave open stays marked and goes into `HISTORY.md` as open. Tell the author that a chapter with a `[?]` in it is not ready to publish.
+
+Append an entry to `HISTORY.md`: the date, the story, what was drafted, what the author decided, what is open. Run `lu sync` when the author wants the chapter saved; that saves a draft and publishes nothing. The next chapter starts in a new session, which reads `RULES.md` and `HISTORY.md` instead of this conversation.
+
+Done when every `[?]` is answered or logged as open, and `HISTORY.md` has the entry.
