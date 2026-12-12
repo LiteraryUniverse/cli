@@ -93,10 +93,15 @@ ai_images:
   `cover`, or under `images` with the image field's title. A new title adds an
   image field. Replacing a file's content under the same name works too. The
   next `lu sync` uploads it; JPEG, PNG and WebP are accepted.
-- When an AI model made the image, name the model under `ai_images` with the
-  file's name, in the same edit. Readers see the disclosure.
+- When an AI model made an entry's image, name the model under `ai_images`
+  with the file's name, in the same edit. Readers see the disclosure.
+  Literary Universe keeps no such disclosure for a universe or story cover:
+  `Universe.md` and `Story.md` take no `ai_images` line, so tell the author
+  when an AI made a cover.
+- A file stands for one image. To show the same picture in two places of an
+  entry, copy it under another name.
 - Sync never takes an image off Literary Universe. Deleting a file or its
-  line brings it back on the next sync; removing one needs
+  line brings it back with a later sync; removing one needs
   `lu entry image <entry-id> --remove [--field <title>]` and the author's
   go-ahead.
 - An image the author removes on Literary Universe loses its lines in the
@@ -157,6 +162,7 @@ or `aiModel` with every write.
   (`lu entry publish`); `lu_released` in its frontmatter shows what was
   released.
 - The `literary-universe` MCP server (`.mcp.json`) offers the same operations
-  as the CLI, plus lookups. Its publish tools need `confirm: true`; without it
+  as the CLI, plus lookups, except image files: `lu sync`, `lu entry image`
+  and `lu image download` are the CLI's alone. Its publish tools need `confirm: true`; without it
   they only report what would be published.
 - Keep the author's voice. Diagnose and suggest; rewrite only when asked.

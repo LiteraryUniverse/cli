@@ -54,8 +54,11 @@ is set. The MCP server already includes this option.
 The story's cover is `Story.webp` beside `Story.md`, which names it as
 `cover: "[[Story.webp]]"`. To replace it, change the file or name another one
 there; the next `lu sync` uploads it, and Literary Universe crops it to the
-cover shape (2:3). `lu_images` holds the cover's address on Literary Universe.
-Deleting the file or the line brings the cover back on the next sync.
+cover shape (2:3). JPEG, PNG and WebP are accepted, whatever the file is
+called. `lu_images` holds the cover's address on Literary Universe. Deleting
+the file or the line takes nothing off Literary Universe; a later sync brings
+the cover back. Literary Universe keeps no AI disclosure for a cover, so the
+note takes no `ai_images` line; tell the author when an AI made the cover.
 
 ## Overview notes
 
@@ -96,6 +99,7 @@ through the CLI or the MCP server instead, pass `--ai-model <your model id>`
   this conversation. `lu sync` saves drafts, and saving a draft is not
   publishing.
 - The `literary-universe` MCP server (`.mcp.json`) offers the same operations
-  as the CLI, plus story, universe and encyclopedia lookups. Its publish tools
+  as the CLI, plus story, universe and encyclopedia lookups, except image
+  files: `lu sync` and `lu image cover` are the CLI's alone. Its publish tools
   need `confirm: true`; without it they only report what would be published.
 - Keep the author's voice. Diagnose and suggest; rewrite only when asked.

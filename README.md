@@ -200,7 +200,7 @@ contacting the server.
 - A new or changed image file named in a note is uploaded: `cover: "[[file]]"`
   for a cover, `images: { <field title>: "[[file]]" }` for an entry's image
   fields. Name the model under `ai_images: { <file>: <model> }` when an AI made
-  it. `lu_images` keeps each file's ID and URL on Literary Universe, so an
+  an entry's image; story and universe covers take no such line. `lu_images` keeps each file's ID and URL on Literary Universe, so an
   image stays attached there whatever happens to the file. Sync never removes
   an image; use `lu entry image --remove`.
 - `ai_model` in a note's frontmatter is sent with every write of that note and

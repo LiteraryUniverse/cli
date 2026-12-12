@@ -394,6 +394,9 @@ async function entryImage(
 ) {
 	const { field, remove, file } = args.values
 	const aiModel = args.values['ai-model']
+	const expectedVersion = args.values['expected-version']
+	if (remove && (file !== undefined || aiModel !== undefined))
+		invalid('--remove takes no --file or --ai-model')
 	const change = (fileId: string | null) =>
 		field === undefined
 			? { coverFileId: fileId, ...given({ coverAiModel: aiModel }) }
@@ -403,20 +406,39 @@ async function entryImage(
 			id,
 			field: field ?? 'cover',
 			fileId,
-		})(() => client.updateEncyclopediaEntry({ id, changes: change(fileId) }))
+			...given({ expectedVersion }),
+		})(() =>
+			client.updateEncyclopediaEntry({
+				id,
+				changes: change(fileId),
+				...given({ expectedVersion }),
+			}),
+		)
 	if (remove) return save(null)
 	const image = await prepareImage(
 		readBounded(required(file), IMAGE_POLICY.maxSourceBytes),
 		'encyclopedia-image',
 	)
-	const uploaded = await client.uploadImage({
-		bytes: image.bytes,
-		type: image.type,
-		policyVersion: image.policyVersion,
-		purpose: 'encyclopedia-image',
-		targetId: id,
-		operationId: createHash('sha256').update(image.bytes).digest('hex'),
-	})
+	const place = field === undefined ? 'cover' : `field ${field.trim().toLowerCase()}`
+	const uploaded = (await planned(args, 'entry-image-upload', {
+		id,
+		field: field ?? 'cover',
+		file,
+		size: image.bytes.length,
+	})(() =>
+		client.uploadImage({
+			bytes: image.bytes,
+			type: image.type,
+			policyVersion: image.policyVersion,
+			purpose: 'encyclopedia-image',
+			targetId: id,
+			// The bytes as sent and their place: an upload has one place on its entry.
+			operationId: createHash('sha256')
+				.update([place, image.type, image.policyVersion].join('\n'))
+				.update(image.bytes)
+				.digest('hex'),
+		}),
+	)) as { fileId: string }
 	return save(uploaded.fileId)
 }
 
