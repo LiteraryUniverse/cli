@@ -56,7 +56,8 @@ is set. The MCP server already includes this option.
   `tags` can be edited, and `parent` and `related` are wikilinks to other
   entries: `parent: "[[Name]]"`, `related: ["[[One]]", "[[Two]]"]`. The
   folder is the entry's category; moving the note to another category folder
-  moves the entry. Fields that are not text stay on Literary Universe.
+  moves the entry. Image fields are files, see Images below; other fields
+  that are not text stay on Literary Universe.
 - A new entry is a new note in `Encyclopedia/<category>/` with
   `lu_kind: entry` in its frontmatter. Its file name is its name, unless
   `name` says otherwise. The category must exist in the universe. Sync creates
@@ -69,6 +70,55 @@ is set. The MCP server already includes this option.
 - Deleting a note deletes nothing on Literary Universe; the next sync brings
   it back. Removing chapters or entries needs `lu chapter remove` or
   `lu entry delete` and the author's go-ahead.
+
+## Images
+
+Covers and encyclopedia images are files beside their note:
+`Universe.webp` next to `Universe.md`, `Story.webp` next to a `Story.md`, and
+for an entry `<name>.webp` (its cover) and `<name> - <field>.png` (an image
+field). The note names them in its frontmatter:
+
+```yaml
+cover: "[[Nemo.webp]]"
+images:
+  Map: "[[Nemo - Map.png]]"
+ai_images:
+  Nemo - Map.png: <the model that made it>
+```
+
+- Read these files when you need to know what something looks like. When the
+  author asks for a new image, they are the references for the author's image
+  service: hand it only the images that request needs, and none without such
+  a request. `lu_images` holds each file's address on Literary Universe
+  (`url`), for a service that takes links.
+- To add or replace an image, put the file beside the note and name it under
+  `cover`, or under `images` with the image field's title. A new title adds an
+  image field. Replacing a file's content under the same name works too. The
+  next `lu sync` uploads it; JPEG, PNG and WebP are accepted.
+- When an AI model made an entry's image, name the model under `ai_images`
+  with the file's name, in the same edit. Readers see the disclosure. The
+  key is the plain file name, without brackets; when you rename a file,
+  rename its key too.
+  Literary Universe keeps no such disclosure for a universe or story cover:
+  `Universe.md` and `Story.md` take no `ai_images` line, so tell the author
+  when an AI made a cover.
+- A cover is not a draft. Readers of a published universe or story see a
+  replaced cover as soon as it syncs, so ask the author first.
+- A file stands for one image. To show the same picture in two places of an
+  entry, copy it under another name.
+- Sync never takes an image off Literary Universe. Deleting a file or its
+  line brings it back with a later sync; removing one needs
+  `lu entry image <entry-id> --remove [--field <title>]` and the author's
+  go-ahead.
+- An image the author removes on Literary Universe loses its lines in the
+  note on the next sync. Its file stays in the folder; delete it only when
+  the author says so.
+- This folder does not make images. The author's image service runs as its
+  own MCP server beside `literary-universe` in `.mcp.json`, or as their own
+  tool; put its result here.
+- For an image a service made, keep the prompt and the names of the reference
+  files in a note beside it (a note without `lu_kind` is not synced), so the
+  image can be made again.
 
 ## Universe notes and story overview notes
 
@@ -118,6 +168,7 @@ or `aiModel` with every write.
   (`lu entry publish`); `lu_released` in its frontmatter shows what was
   released.
 - The `literary-universe` MCP server (`.mcp.json`) offers the same operations
-  as the CLI, plus lookups. Its publish tools need `confirm: true`; without it
-  they only report what would be published.
+  as the CLI, plus lookups. Encyclopedia image files are the CLI's alone:
+  `lu sync`, `lu entry image` and `lu image download`. Its publish tools need
+  `confirm: true`; without it they only report what would be published.
 - Keep the author's voice. Diagnose and suggest; rewrite only when asked.

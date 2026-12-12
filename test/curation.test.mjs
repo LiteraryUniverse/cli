@@ -279,6 +279,24 @@ test('CLI sends AI disclosure, expected versions, universe creation and entry re
 		[
 			[
 				'entry',
+				'image',
+				'entry',
+				'--remove',
+				'--field',
+				'Map',
+				'--expected-version',
+				'ev2',
+			],
+			'LuUpdateEncyclopediaEntry',
+			{
+				id: 'entry',
+				changes: { imageFields: [{ title: 'Map', fileId: null }] },
+				expectedVersion: 'ev2',
+			},
+		],
+		[
+			[
+				'entry',
 				'update',
 				'entry',
 				'--file',
@@ -459,6 +477,20 @@ test('CLI states each curation write before sending it and refuses contradicting
 	)
 	assert.equal(both.code, 1)
 	assert.equal(JSON.parse(both.stderr).code, 'BAD_USER_INPUT')
+	// Nothing is removed when the command also names a replacement.
+	const removeAndFile = await command(
+		['entry', 'image', 'entry', '--remove', '--file', 'new.png'],
+		env,
+	)
+	assert.equal(removeAndFile.code, 1)
+	assert.equal(JSON.parse(removeAndFile.stderr).code, 'BAD_USER_INPUT')
+	// The flag alone names no model, so the image would be saved as human-made.
+	const flagOnly = await command(
+		['entry', 'image', 'entry', '--file', 'new.png', '--ai-generated'],
+		env,
+	)
+	assert.equal(flagOnly.code, 1)
+	assert.match(flagOnly.stderr, /AI-generated images require --ai-model/)
 })
 
 test('story creation refuses missing metadata and undisclosed AI models locally', {
