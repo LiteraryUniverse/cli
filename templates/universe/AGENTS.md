@@ -86,9 +86,11 @@ ai_images:
   Nemo - Map.png: <the model that made it>
 ```
 
-- Read these files when you need to know what something looks like, and hand
-  them to an image service as references. `lu_images` holds each file's
-  address on Literary Universe (`url`), for a service that takes links.
+- Read these files when you need to know what something looks like. When the
+  author asks for a new image, they are the references for the author's image
+  service: hand it only the images that request needs, and none without such
+  a request. `lu_images` holds each file's address on Literary Universe
+  (`url`), for a service that takes links.
 - To add or replace an image, put the file beside the note and name it under
   `cover`, or under `images` with the image field's title. A new title adds an
   image field. Replacing a file's content under the same name works too. The

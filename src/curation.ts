@@ -397,6 +397,9 @@ async function entryImage(
 	const expectedVersion = args.values['expected-version']
 	if (remove && (file !== undefined || aiModel !== undefined))
 		invalid('--remove takes no --file or --ai-model')
+	// The model is the disclosure: the flag alone would save the image as human-made.
+	if (args.values['ai-generated'] && !aiModel?.trim())
+		invalid('AI-generated images require --ai-model')
 	const change = (fileId: string | null) =>
 		field === undefined
 			? { coverFileId: fileId, ...given({ coverAiModel: aiModel }) }

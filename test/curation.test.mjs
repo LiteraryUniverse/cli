@@ -484,6 +484,13 @@ test('CLI states each curation write before sending it and refuses contradicting
 	)
 	assert.equal(removeAndFile.code, 1)
 	assert.equal(JSON.parse(removeAndFile.stderr).code, 'BAD_USER_INPUT')
+	// The flag alone names no model, so the image would be saved as human-made.
+	const flagOnly = await command(
+		['entry', 'image', 'entry', '--file', 'new.png', '--ai-generated'],
+		env,
+	)
+	assert.equal(flagOnly.code, 1)
+	assert.match(flagOnly.stderr, /AI-generated images require --ai-model/)
 })
 
 test('story creation refuses missing metadata and undisclosed AI models locally', {
