@@ -58,6 +58,8 @@ Done when each finding in the scope is fixed or handed back.
 
 Go through every `[?]` left in the chapter with the author. One they answer is written in; one they leave open stays marked and goes into `HISTORY.md` as open. Tell the author that a chapter with a `[?]` in it is not ready to publish.
 
-Append an entry to `HISTORY.md`: the date, the story, what was drafted, what the author decided, what is open. Ask the author whether to save the chapter now. `lu sync` sends everything `lu status` lists, not this chapter alone, so read that list to them first; it saves the chapter as a draft and does not publish it. When they want it kept back, do not sync, and tell them that the folder's next sync sends it. The next chapter starts in a new session, which reads `RULES.md` and `HISTORY.md` instead of this conversation.
+Ask the author whether to save the chapter now. `lu sync` sends everything `lu status` lists, not this chapter alone, so read that list to them first. It saves the chapter as a draft and does not publish it. A replaced cover is the exception, because readers see it at once: when `Story.md` or `Universe.md` is on the list, check whether its cover file changed and say so. After the sync, read its report. The chapter is saved only when the report lists its note under `pushed`; when it does not, tell the author the chapter was not saved and what the report says instead. When they want it kept back, do not sync, and tell them that the folder's next sync sends it.
+
+Append an entry to `HISTORY.md`: the date, the story, what was drafted, what the author decided, what is open, and whether the chapter was saved or is held back. The next chapter starts in a new session, which reads `RULES.md` and `HISTORY.md` instead of this conversation.
 
 Done when every `[?]` is answered or logged as open, and `HISTORY.md` has the entry.
