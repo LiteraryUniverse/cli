@@ -61,6 +61,8 @@ cover shape (2:3). JPEG, PNG and WebP are accepted, whatever the file is
 called. The cover goes as it is and is refused over 5 MiB; fit a larger one
 first with
 `lu image prepare --file <source> --purpose story-cover --output <new-file>`.
+That command does not crop by itself: for an image that is not 2:3, add
+`--crop <left>,<top>,<width>,<height>` with an area of that shape.
 `lu_images` holds the cover's address on Literary Universe. Deleting
 the file or the line takes nothing off Literary Universe; a later sync brings
 the cover back. Literary Universe keeps no AI disclosure for a cover, so the

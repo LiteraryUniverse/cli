@@ -208,12 +208,15 @@ contacting the server.
 - Image lines belong in an entry's original note. A translation shows the
   original's images, and sync ignores image lines in a translation's note
   without saying so. A translation can hold its own copy of an image, made
-  when the language was added on Literary Universe; replacing or removing
-  the original's image leaves that copy for the translation's readers, to be
-  changed on Literary Universe in that language.
+  when the translation was created or saved on Literary Universe; replacing
+  or removing the original's image leaves that copy for the translation's
+  readers. Open that translation on Literary Universe, set the image there
+  and save it.
 - An entry's image is fitted to the upload limits. A story or universe cover
   goes as it is and is refused over 5 MiB; fit it first with
-  `lu image prepare --purpose story-cover` (or `universe-cover`).
+  `lu image prepare --file <source> --purpose story-cover --output <new-file>`
+  (`universe-cover` for a universe), adding `--crop <left>,<top>,<width>,<height>`
+  for an image that is not 2:3 (1:1 for a universe).
 - `ai_model` in a note's frontmatter is sent with every write of that note and
   marks the text as written by that model.
 - Syncing never publishes or releases anything. A cover is the exception to

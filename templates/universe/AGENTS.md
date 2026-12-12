@@ -101,7 +101,9 @@ ai_images:
   is fitted to the upload limits. A universe or story cover goes as it is and
   is refused over 5 MiB; fit a larger one first with
   `lu image prepare --file <source> --purpose universe-cover --output <new-file>`
-  (`story-cover` for a story).
+  (`story-cover` for a story). That command does not crop by itself: for an
+  image that is not square (2:3 for a story cover), add
+  `--crop <left>,<top>,<width>,<height>` with an area of that shape.
 - When an AI model made an entry's image, name the model under `ai_images`
   with the file's name, in the same edit. Readers see the disclosure. The
   key is the plain file name, without brackets; when you rename a file,
@@ -118,10 +120,11 @@ ai_images:
 - Image lines belong in an entry's original note. A translation
   (`<name>.<lang>.md`) shows the original's images, and sync ignores `cover`,
   `images` and `ai_images` lines in it without saying so. One case differs:
-  a translation can hold its own copy of an image, made when the language
-  was added on Literary Universe. Replacing or removing the original's image
-  leaves that copy for the translation's readers, and sync cannot change it;
-  tell the author to change it on Literary Universe in that language.
+  a translation can hold its own copy of an image, made when the translation
+  was created or saved on Literary Universe. Replacing or removing the
+  original's image leaves that copy for the translation's readers, and sync
+  cannot change it; tell the author to open that translation on Literary
+  Universe, set the image there and save it.
 - Sync never takes an image off Literary Universe. Deleting a file or its
   line brings it back with a later sync; removing one needs
   `lu entry image <entry-id> --remove [--field <title>]` and the author's
