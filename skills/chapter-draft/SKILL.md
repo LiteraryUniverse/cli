@@ -26,7 +26,7 @@ Done when the author has agreed to the brief.
 
 When the story has no chapter in this voice yet, or the author wants the voice changed, write one scene of about 300 words as a sample and wait for the author's verdict. Record what they settle in `RULES.md`, in their words.
 
-Done when a sample is approved, or the existing chapters already set the voice.
+Done when a sample is approved, or the existing chapters already set the voice and the author keeps it.
 
 ## 3. Draft
 
@@ -58,6 +58,6 @@ Done when each finding in the scope is fixed or handed back.
 
 Go through every `[?]` left in the chapter with the author. One they answer is written in; one they leave open stays marked and goes into `HISTORY.md` as open. Tell the author that a chapter with a `[?]` in it is not ready to publish.
 
-Append an entry to `HISTORY.md`: the date, the story, what was drafted, what the author decided, what is open. Run `lu sync` when the author wants the chapter saved; that saves a draft and publishes nothing. The next chapter starts in a new session, which reads `RULES.md` and `HISTORY.md` instead of this conversation.
+Append an entry to `HISTORY.md`: the date, the story, what was drafted, what the author decided, what is open. Ask the author whether to save the chapter now. `lu sync` sends everything `lu status` lists, not this chapter alone, so read that list to them first; it saves the chapter as a draft and does not publish it. When they want it kept back, do not sync, and tell them that the folder's next sync sends it. The next chapter starts in a new session, which reads `RULES.md` and `HISTORY.md` instead of this conversation.
 
 Done when every `[?]` is answered or logged as open, and `HISTORY.md` has the entry.

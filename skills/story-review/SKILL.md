@@ -5,7 +5,7 @@ description: Developmental feedback on a chapter or story. Diagnoses scene purpo
 
 # Story review
 
-Give developmental feedback. Diagnose; do not rewrite.
+Give developmental feedback. Diagnose; rewrite only the passages the author asks you to fix, as the report section says.
 
 ## Before reading
 
@@ -39,6 +39,6 @@ For each scene or chapter, check:
 
 ## Never
 
-- Rewrite the chapter.
+- Rewrite anything the author did not ask you to fix.
 - Invent plot, names or world facts to fill a gap; mark the gap instead.
 - Treat a missing explanation as a contradiction. Ask.
