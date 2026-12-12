@@ -246,6 +246,7 @@ test('lu init story syncs into an existing folder and writes the agent workspace
 	])
 	assert.deepEqual(report.written.sort(), [
 		'.claude/settings.json',
+		'.claude/skills/chapter-draft/SKILL.md',
 		'.claude/skills/continuity-check/SKILL.md',
 		'.claude/skills/encyclopedia-check/SKILL.md',
 		'.claude/skills/story-review/SKILL.md',

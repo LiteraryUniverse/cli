@@ -205,7 +205,8 @@ contacting the server.
 | --- | --- |
 | `AGENTS.md` | The folder layout, the sync, edit, status, sync loop, the AI disclosure rule (set `ai_model` in every note the agent writes), and the rule that the agent publishes nothing without the author's go-ahead. There is one version for story folders and one for universe folders. |
 | `CLAUDE.md` | `@AGENTS.md`, so Claude Code reads the same instructions. |
-| `.claude/skills/*/SKILL.md` | The `writing-feedback` and `encyclopedia-check` skills, which load the in-app AI Assistant's instructions with `lu assistant`, and the `story-review`, `continuity-check` and `world-rules` writing skills. |
+| `RULES.md`, `HISTORY.md` | Not written by `lu init`: `AGENTS.md` asks the agent to keep them. `RULES.md` holds what you have settled (viewpoint, tense, voice, naming); `HISTORY.md` is a dated log of what was done, decided and left open. A new session reads both, so sessions can stay short. Sync leaves them alone. |
+| `.claude/skills/*/SKILL.md` | The `writing-feedback` and `encyclopedia-check` skills, which load the in-app AI Assistant's instructions with `lu assistant`, and the `chapter-draft`, `story-review`, `continuity-check` and `world-rules` writing skills. |
 | `.mcp.json` | Starts `lu mcp` for Claude Code and T3 Code. |
 | `.claude/settings.json` | Pre-approves the `literary-universe` MCP server for Claude Code (merged into an existing file). |
 | `.codex/config.toml` | The same MCP server for Codex in a trusted folder. |

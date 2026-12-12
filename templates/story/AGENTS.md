@@ -15,10 +15,28 @@ with their writing.
 - `.lu/vault.json`: which story and deployment this folder syncs with. Never
   edit it.
 - `.claude/skills/`: writing skills (the AI Assistant's feedback and
-  encyclopedia check, story review, continuity check, world rules). Stylistic and editorial guidance belongs there, not here.
+  encyclopedia check, chapter draft, story review, continuity check, world
+  rules). Stylistic and editorial guidance belongs there, not here.
 
 Notes without `lu_kind` in their frontmatter are not synced; the author can
 keep their own notes here.
+
+## Project memory
+
+Two notes at the root of this folder carry what a new session cannot know.
+Neither has `lu_kind`, so sync leaves them alone. Create one when it is
+missing.
+
+- `RULES.md`: what the author has settled. Viewpoint, tense, voice, naming,
+  things to avoid, and lessons from earlier sessions. Read it at the start of
+  every session. Add a rule when the author settles one, in their words;
+  change or remove one only with their go-ahead.
+- `HISTORY.md`: a dated log, newest last. Each entry says what was done, what
+  the author decided and what is open. Read the last few entries at the start
+  of a session and append one at its end.
+
+Keep a session to one chapter or one review pass, then log it and start a new
+one. The two notes carry what the next session needs.
 
 ## Working loop
 
