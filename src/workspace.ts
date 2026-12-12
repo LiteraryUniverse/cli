@@ -89,7 +89,9 @@ export function folderFiles(root: string): VaultFiles {
 			if (relative(root, full).startsWith('..') || isAbsolute(relative(root, full)))
 				return undefined
 			return readFile(full).catch((error) =>
-				error?.code === 'ENOENT' ? undefined : Promise.reject(error),
+				['ENOENT', 'EISDIR'].includes(error?.code)
+					? undefined
+					: Promise.reject(error),
 			)
 		},
 		async writeBytes(path, bytes) {
