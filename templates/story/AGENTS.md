@@ -59,6 +59,8 @@ called. `lu_images` holds the cover's address on Literary Universe. Deleting
 the file or the line takes nothing off Literary Universe; a later sync brings
 the cover back. Literary Universe keeps no AI disclosure for a cover, so the
 note takes no `ai_images` line; tell the author when an AI made the cover.
+A cover is not a draft: readers of a published story see a replaced cover as
+soon as it syncs, so ask the author first.
 
 ## Overview notes
 
@@ -99,7 +101,6 @@ through the CLI or the MCP server instead, pass `--ai-model <your model id>`
   this conversation. `lu sync` saves drafts, and saving a draft is not
   publishing.
 - The `literary-universe` MCP server (`.mcp.json`) offers the same operations
-  as the CLI, plus story, universe and encyclopedia lookups, except image
-  files: `lu sync` and `lu image cover` are the CLI's alone. Its publish tools
+  as the CLI, plus story, universe and encyclopedia lookups. Its publish tools
   need `confirm: true`; without it they only report what would be published.
 - Keep the author's voice. Diagnose and suggest; rewrite only when asked.

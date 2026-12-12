@@ -205,7 +205,9 @@ contacting the server.
   an image; use `lu entry image --remove`.
 - `ai_model` in a note's frontmatter is sent with every write of that note and
   marks the text as written by that model.
-- Syncing never publishes or releases anything.
+- Syncing never publishes or releases anything. A cover is the exception to
+  drafts: readers of a published story or universe see a replaced cover as
+  soon as it syncs.
 
 `lu init` also writes the files a writing agent needs:
 

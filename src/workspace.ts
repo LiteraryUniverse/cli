@@ -82,10 +82,16 @@ export function folderFiles(root: string): VaultFiles {
 			await rename(inside(from), target)
 		},
 		exists: async (path) => existsSync(inside(path)),
-		readBytes: (path) =>
-			readFile(inside(path)).catch((error) =>
+		// A note can name any path as an image: one outside the folder is not
+		// in it, which sync reports for that note alone.
+		readBytes: async (path) => {
+			const full = resolve(root, path)
+			if (relative(root, full).startsWith('..') || isAbsolute(relative(root, full)))
+				return undefined
+			return readFile(full).catch((error) =>
 				error?.code === 'ENOENT' ? undefined : Promise.reject(error),
-			),
+			)
+		},
 		async writeBytes(path, bytes) {
 			const full = inside(path)
 			await mkdir(dirname(full), { recursive: true })
