@@ -200,9 +200,20 @@ contacting the server.
 - A new or changed image file named in a note is uploaded: `cover: "[[file]]"`
   for a cover, `images: { <field title>: "[[file]]" }` for an entry's image
   fields. Name the model under `ai_images: { <file>: <model> }` when an AI made
-  an entry's image; story and universe covers take no such line. `lu_images` keeps each file's ID and URL on Literary Universe, so an
+  an entry's image; story and universe covers take no such line. The line
+  stays with the file name: when you replace an image, remove it for one a
+  person made, or name the other model. `lu_images` keeps each file's ID and URL on Literary Universe, so an
   image stays attached there whatever happens to the file. Sync never removes
   an image; use `lu entry image --remove`.
+- Image lines belong in an entry's original note. A translation shows the
+  original's images, and sync ignores image lines in a translation's note
+  without saying so. A translation can hold its own copy of an image, made
+  when the language was added on Literary Universe; replacing or removing
+  the original's image leaves that copy for the translation's readers, to be
+  changed on Literary Universe in that language.
+- An entry's image is fitted to the upload limits. A story or universe cover
+  goes as it is and is refused over 5 MiB; fit it first with
+  `lu image prepare --purpose story-cover` (or `universe-cover`).
 - `ai_model` in a note's frontmatter is sent with every write of that note and
   marks the text as written by that model.
 - Syncing never publishes or releases anything. A cover is the exception to
@@ -562,8 +573,8 @@ sets it as the entry's cover, or with `--field` as that image field (a new
 title adds a public image field). `--ai-model` names the model that made the
 image, which readers see. `lu entry ENTRY_ID` lists the cover and each image
 field with its `fileId` and `url`; `lu image download` saves one to a new file.
-In a synced folder, `lu sync` does all of this for the image files beside the
-notes. Purpose/target mapping and finite quotas are documented in
+In a synced folder, `lu sync` uploads, downloads and sets the image files
+beside the notes; it never removes an image. Purpose/target mapping and finite quotas are documented in
 the [SDK image reference](https://github.com/LiteraryUniverse/sdk-typescript#images). Body/decode limits apply in addition to the HTTP request timeout.
 
 ## Create a story

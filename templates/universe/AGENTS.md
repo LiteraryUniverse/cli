@@ -33,12 +33,15 @@ For every CLI command below, append `--url` with the deployment URL in the
 `literary-universe` server's arguments in `.mcp.json`, even when `LU_BASE_URL`
 is set. The MCP server already includes this option.
 
-1. `lu sync` before you start, so the notes match Literary Universe.
+1. `lu status`, then `lu sync` before you start, so the notes match Literary
+   Universe. When status lists edits from before this conversation, tell the
+   author what the sync will send and ask first.
 2. Edit the notes.
 3. `lu status` lists what the next sync will push, without contacting the
    server.
 4. `lu sync` again when you are done. It saves your edits on Literary
-   Universe as drafts and brings in changes made there.
+   Universe as drafts and brings in changes made there. A cover is the
+   exception, see Images.
 
 ## Editing notes
 
@@ -94,11 +97,17 @@ ai_images:
 - To add or replace an image, put the file beside the note and name it under
   `cover`, or under `images` with the image field's title. A new title adds an
   image field. Replacing a file's content under the same name works too. The
-  next `lu sync` uploads it; JPEG, PNG and WebP are accepted.
+  next `lu sync` uploads it; JPEG, PNG and WebP are accepted. An entry's image
+  is fitted to the upload limits. A universe or story cover goes as it is and
+  is refused over 5 MiB; fit a larger one first with
+  `lu image prepare --file <source> --purpose universe-cover --output <new-file>`
+  (`story-cover` for a story).
 - When an AI model made an entry's image, name the model under `ai_images`
   with the file's name, in the same edit. Readers see the disclosure. The
   key is the plain file name, without brackets; when you rename a file,
-  rename its key too.
+  rename its key too. The line stays with the file name, so when you replace
+  an image, set it for the new one in the same edit: remove it when a person
+  made the new image, name the other model when another one did.
   Literary Universe keeps no such disclosure for a universe or story cover:
   `Universe.md` and `Story.md` take no `ai_images` line, so tell the author
   when an AI made a cover.
@@ -106,6 +115,13 @@ ai_images:
   replaced cover as soon as it syncs, so ask the author first.
 - A file stands for one image. To show the same picture in two places of an
   entry, copy it under another name.
+- Image lines belong in an entry's original note. A translation
+  (`<name>.<lang>.md`) shows the original's images, and sync ignores `cover`,
+  `images` and `ai_images` lines in it without saying so. One case differs:
+  a translation can hold its own copy of an image, made when the language
+  was added on Literary Universe. Replacing or removing the original's image
+  leaves that copy for the translation's readers, and sync cannot change it;
+  tell the author to change it on Literary Universe in that language.
 - Sync never takes an image off Literary Universe. Deleting a file or its
   line brings it back with a later sync; removing one needs
   `lu entry image <entry-id> --remove [--field <title>]` and the author's
@@ -158,13 +174,15 @@ that note's frontmatter before you run `lu sync`. Never remove an `ai_model`
 that is already there. When you write through the CLI or the MCP server
 instead, pass `--ai-model <your model id>` (`lu save`, `lu create`,
 `lu story update`, `lu universe update`, `lu entry create`, `lu entry update`)
-or `aiModel` with every write.
+or `aiModel` with every write. `lu entry image` takes `--ai-model` too, with
+the model that made the image.
 
 ## Rules
 
 - Never publish or release anything without the author's explicit go-ahead in
   this conversation. `lu sync` saves drafts, and saving a draft is not
-  publishing. Readers see an entry only once it is released
+  publishing; a replaced cover is the exception (see Images). Readers see an
+  entry only once it is released
   (`lu entry publish`); `lu_released` in its frontmatter shows what was
   released.
 - The `literary-universe` MCP server (`.mcp.json`) offers the same operations
