@@ -22,10 +22,31 @@ help with their writing and worldbuilding.
 - `.lu/vault.json`: which universe and deployment this folder syncs with.
   Never edit it.
 - `.claude/skills/`: writing skills (the AI Assistant's feedback and
-  encyclopedia check, story review, continuity check, world rules). Stylistic and editorial guidance belongs there, not here.
+  encyclopedia check, chapter draft, story review, continuity check, world
+  rules). Stylistic and editorial guidance belongs there, not here.
 
 Notes without `lu_kind` in their frontmatter are not synced; the author can
 keep their own notes here.
+
+## Project memory
+
+Two notes at the root of this folder carry what a new session cannot know.
+Neither has `lu_kind`, so sync leaves them alone. Create one when it is
+missing.
+
+- `RULES.md`: what the author has settled. Naming, things to avoid and
+  lessons from earlier sessions hold for the whole universe. Viewpoint, tense
+  and voice belong to one story: keep them under a heading with that story's
+  title. Read the note at the start of every session. Add a rule when the
+  author settles one, in their words; change or remove one only with their
+  go-ahead.
+- `HISTORY.md`: a dated log, newest last. Each entry names the story or the
+  part of the encyclopedia it is about, and says what was done, what the
+  author decided and what is open. At the start of a session read the last
+  few entries about what you are asked to work on; append one at its end.
+
+Keep a session to one chapter or one review pass, then log it and start a new
+one. The two notes carry what the next session needs.
 
 ## Working loop
 
