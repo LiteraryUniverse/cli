@@ -1,6 +1,6 @@
 {
   "name": "@literary-universe/cli",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "license": "MIT",
   "description": "Literary Universe command line tools for authors and local agents",
   "type": "module",
@@ -31,7 +31,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "typescript": "5.9.3"
   },
   "repository": {
