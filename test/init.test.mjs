@@ -6,6 +6,7 @@ import {
 	mkdtempSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from 'node:fs'
 import { createServer } from 'node:http'
@@ -519,4 +520,163 @@ test('lu init binds agent configs to --url without an inherited deployment', {
 		assert.equal(wrong.code, 1)
 		assert.equal(JSON.parse(wrong.stderr).code, 'DEPLOYMENT_MISMATCH')
 	}
+})
+
+const installed = (name) => `.claude/skills/${name}/SKILL.md`
+const released = (name) =>
+	readFileSync(
+		new URL(`./fixtures/skills-v0.7/${name}.md`, import.meta.url),
+		'utf8',
+	)
+const skills = async (project, action, ...options) => {
+	const result = await project.run([
+		'skills',
+		action,
+		'--directory',
+		project.folder,
+		...options,
+	])
+	assert.equal(result.code, 0, result.stderr)
+	return JSON.parse(result.stdout)
+}
+
+test('skills diff previews a 0.7 project and update only touches released or missing guidance offline', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { read, write, requests, baseUrl } = project
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 'story' },
+		}),
+	)
+	const oldGuide = released('story')
+		.replaceAll('{{title}}', 'Léa & $1')
+		.replaceAll('{{id}}', 'story')
+	write('AGENTS.md', oldGuide)
+	const continuity = installed('continuity-check')
+	const oldSkill = released('continuity-check').replaceAll('\n', '\r\n')
+	write(continuity, oldSkill)
+	const keep = {
+		[installed('story-review')]: 'My private style guide.',
+		[installed('custom')]: 'My skill',
+		'CLAUDE.md': 'Project brief',
+		'RULES.md': 'My rules',
+		'HISTORY.md': 'Still open',
+		'01 Dawn.md': '---\nlu_kind: chapter\ntitle: Dawn\n---\nUnsent.',
+		'Story.md': '---\nlu_kind: story\nlu_id: story\ncover: art.png\n---\n',
+		'art.png': 'Changed cover',
+	}
+	for (const [path, text] of Object.entries(keep)) write(path, text)
+	const { changes } = await skills(project, 'diff')
+	const byPath = Object.fromEntries(changes.map((item) => [item.path, item]))
+	assert.equal(byPath['AGENTS.md'].status, 'outdated')
+	assert.equal(byPath[continuity].status, 'outdated')
+	assert.match(byPath[continuity].patch, /\+## Revision impact/)
+	assert.equal(byPath[installed('story-review')].status, 'customized')
+	assert.equal(byPath[installed('chapter-draft')].status, 'missing')
+	assert.ok(!byPath[installed('custom')])
+	const preview = await skills(project, 'update')
+	assert.deepEqual(preview.updated, [])
+	assert.equal(read('AGENTS.md'), oldGuide)
+	assert.equal(read(continuity), oldSkill)
+	assert.ok(!existsSync(join(project.folder, installed('chapter-draft'))))
+	const result = await skills(project, 'update', '--yes')
+	assert.ok(!JSON.stringify(result).includes('My private style guide.'))
+	assert.deepEqual(
+		result.updated,
+		changes
+			.filter((item) => item.status !== 'customized')
+			.map((item) => item.path),
+	)
+	assert.match(read('AGENTS.md'), /^# Léa & \$1\n/)
+	assert.match(read('AGENTS.md'), /lu story notes story/)
+	assert.match(read('AGENTS.md'), /Review without saving/)
+	assert.match(read(continuity), /## Revision impact\r\n/)
+	assert.match(read(installed('writing-feedback')), /Local review \(default\)/)
+	for (const [path, text] of Object.entries(keep))
+		assert.equal(read(path), text)
+	assert.deepEqual((await skills(project, 'update', '--yes')).updated, [])
+	assert.equal(requests.length, 0)
+})
+
+test('skills preserve a customized universe guide and repair a missing skill without syncing', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { folder, read, write, run, requests } = project
+	const first = await run([
+		'init',
+		'universe',
+		'universe',
+		'--directory',
+		folder,
+	])
+	assert.equal(first.code, 0, first.stderr)
+	const count = requests.length
+	assert.deepEqual((await skills(project, 'diff')).changes, [])
+	const custom = `${read('AGENTS.md')}\nAlways ask me first.\n`
+	write('AGENTS.md', custom)
+	const chapter = 'Stories/The Long Night/01 First Light.md'
+	const edited = read(chapter).replace('Dawn.', 'Changed.')
+	write(chapter, edited)
+	const path = installed('continuity-check')
+	rmSync(join(folder, path))
+	assert.deepEqual((await skills(project, 'update', '--yes')).updated, [path])
+	assert.equal(read(chapter), edited)
+	assert.equal(read('AGENTS.md'), custom)
+	assert.match(read(path), /Revision impact/)
+	assert.equal(requests.length, count)
+})
+
+test('skills refuse a non-vault, unknown action and linked skill directories before writing', {
+	timeout: 30000,
+}, async (t) => {
+	const { folder, run, write, baseUrl } = await fixture(t)
+	const cmd = (action) =>
+		run(['skills', action, '--yes', '--directory', folder])
+	assert.equal(lastError(await cmd('update')).code, 'NOT_A_VAULT')
+	assert.equal(lastError(await cmd('install')).code, 'BAD_USER_INPUT')
+	const scoped = await run([
+		'skills',
+		'update',
+		'--yes',
+		'--skill',
+		'story-review',
+		'--directory',
+		folder,
+	])
+	assert.equal(lastError(scoped).code, 'BAD_USER_INPUT')
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'universe', universeId: 'u' },
+		}),
+	)
+	const elsewhere = join(folder, 'elsewhere')
+	mkdirSync(elsewhere)
+	symlinkSync(elsewhere, join(folder, '.claude'), 'junction')
+	assert.equal(lastError(await cmd('update')).code, 'UNSAFE_SKILL_PATH')
+	assert.ok(!existsSync(join(folder, 'AGENTS.md')))
+	assert.ok(!existsSync(join(elsewhere, 'skills')))
+})
+
+test('updates recheck the file after the preview', async (t) => {
+	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { folder, write, read, baseUrl } = await fixture(t)
+	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
+	write(
+		'AGENTS.md',
+		released('story').replaceAll('{{title}}', 'Léa').replaceAll('{{id}}', 's'),
+	)
+	const changes = await skillChanges(folder, config)
+	assert.equal(changes[0].status, 'outdated')
+	write('AGENTS.md', 'New work')
+	assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+	assert.equal(read('AGENTS.md'), 'New work')
 })

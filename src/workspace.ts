@@ -9,11 +9,11 @@ import {
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
-import { fileURLToPath } from 'node:url'
 import {
 	LiteraryUniverseApiError,
 	type LiteraryUniverseClient,
 } from '@literary-universe/sdk'
+import { prepareImage } from '@literary-universe/sdk/images'
 import {
 	localProjectStatus,
 	readLocalProject,
@@ -27,11 +27,8 @@ import {
 	vaultStatus,
 	writeVaultConfig,
 } from '@literary-universe/sdk/vault'
-import { prepareImage } from '@literary-universe/sdk/images'
 import { parse, stringify } from 'yaml'
-
-// dist/workspace.js → the package root, where templates/ and skills/ ship.
-const assets = fileURLToPath(new URL('../', import.meta.url))
+import { projectGuide, skillFiles } from './skills.js'
 
 // lineWidth 0: long titles stay on one line, as Obsidian writes them.
 const yaml = {
@@ -86,7 +83,10 @@ export function folderFiles(root: string): VaultFiles {
 		// in it, which sync reports for that note alone.
 		readBytes: async (path) => {
 			const full = resolve(root, path)
-			if (relative(root, full).startsWith('..') || isAbsolute(relative(root, full)))
+			if (
+				relative(root, full).startsWith('..') ||
+				isAbsolute(relative(root, full))
+			)
 				return undefined
 			return readFile(full).catch((error) =>
 				['ENOENT', 'EISDIR'].includes(error?.code)
@@ -182,16 +182,6 @@ function approveMcpServer(root: string, written: Written) {
 	mkdirSync(dirname(path), { recursive: true })
 	writeFileSync(path, `${JSON.stringify(settings, null, 2)}\n`)
 	written.push(file)
-}
-
-function copySkills(root: string, written: Written) {
-	for (const name of readdirSync(join(assets, 'skills')))
-		writeNew(
-			root,
-			`.claude/skills/${name}/SKILL.md`,
-			readFileSync(join(assets, 'skills', name, 'SKILL.md'), 'utf8'),
-			written,
-		)
 }
 
 const git = (root: string, args: string[]) =>
@@ -297,12 +287,7 @@ export async function initWorkspace(
 		mcpServers: { 'literary-universe': { command: 'lu', args } },
 	}
 	const codexConfig = `[mcp_servers.literary-universe]\ncommand = "lu"\nargs = ${JSON.stringify(args)}\n`
-	const agents = readFileSync(
-		join(assets, 'templates', input.kind, 'AGENTS.md'),
-		'utf8',
-	)
-		.replaceAll('{{title}}', title)
-		.replaceAll('{{id}}', input.id)
+	const agents = projectGuide(input.kind, title, input.id)
 	writeNew(root, 'AGENTS.md', agents, written)
 	writeNew(root, 'CLAUDE.md', '@AGENTS.md\n', written)
 	writeNew(
@@ -314,7 +299,7 @@ export async function initWorkspace(
 	approveMcpServer(root, written)
 	writeNew(root, '.codex/config.toml', codexConfig, written)
 	writeNew(root, '.gitignore', '.lu/lock\n', written)
-	copySkills(root, written)
+	for (const { path, text } of skillFiles()) writeNew(root, path, text, written)
 	if (legacy && !written.includes('AGENTS.md'))
 		process.stderr.write(
 			`${JSON.stringify({ event: 'legacy-project', message: 'chapters/ and .lu/project.json are the old lu pull format, which lu sync does not use. AGENTS.md still describes that format: delete it and run lu init again for the new one.' })}\n`,

@@ -1,0 +1,34 @@
+{
+  "skills/continuity-check/SKILL.md": {
+    "46c322e24b30320f6df739f443032ee3ee3eb843d1fa002480473796b1e4ca29": "v0.5.0",
+    "d0792c43ee4bbf6ae23f6911895806495e2d03821772b288e90661936ce2eca3": "v0.8.0"
+  },
+  "skills/story-review/SKILL.md": {
+    "634432f4abdc86520108b7a5fefa54f56bcb56fc4354ed24ddebcf5e49e01ec7": "v0.5.0",
+    "291799e9c0a1ccd949b5289d8f8d5c3ed90bf754ed76ede87627f7ed4337ccc9": "v0.7.0",
+    "ca0da468c5a4c1674678ad8210588e0518ad6a9904ba689a38be69861910657d": "v0.8.0"
+  },
+  "skills/world-rules/SKILL.md": {
+    "4f13625f6b15eddc12ca57226712b8565db6f13467fe3ab0ade02f85d5f2cfbf": "v0.5.0",
+    "3843dd4cc4772c09abd2d499d4122e06f0ac9ccfa76974ec7586eedc5c48bd11": "v0.7.0"
+  },
+  "templates/story/AGENTS.md": {
+    "623423f39ad327ee01c8e7df475436f3b8a9302303533bac6f659682565f8b56": "v0.5.0",
+    "a09b2c0efcbd12f58c1581016cf31a244d3f1d1a63c301810d8d6bc43bd4dd2d": "v0.7.0",
+    "be78850d1f443501a81c74f67e4b6abb421c88e94f5b1e8e0805274e672043cc": "v0.8.0"
+  },
+  "templates/universe/AGENTS.md": {
+    "75709eb471ea0973d0f687283c012c794f4401f0a6e6b7bd1a9d3ad6fce77aa7": "v0.5.0",
+    "66d97d300d8f6f4cb6f585689d0348a14c58ea52ef784b8fda0e8ece0cd8ec1b": "v0.7.0",
+    "c6d8f7c483e91aa8b55501faa6c98c562b95d735a6f312b88be084bb6308616d": "v0.8.0"
+  },
+  "skills/encyclopedia-check/SKILL.md": {
+    "2ddff48b082b0d1cffd7aaa1db9d5830db5f1d2acadeeb5576fbdc1a40537adc": "v0.7.0"
+  },
+  "skills/writing-feedback/SKILL.md": {
+    "d100d5550c3f373341e46bc2f0c039c09f55df0ba916d8a40e524307ec1609be": "v0.7.0"
+  },
+  "skills/chapter-draft/SKILL.md": {
+    "0b3483757965258f5fba5810b9f2e3cf52e26a4519d2ed0bbe1ae36a5e8e515e": "v0.8.0"
+  }
+}

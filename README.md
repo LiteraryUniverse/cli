@@ -230,7 +230,7 @@ contacting the server.
 | `AGENTS.md` | The folder layout, the sync, edit, status, sync loop, the AI disclosure rule (set `ai_model` in every note the agent writes), and the rule that the agent publishes nothing without the author's go-ahead. There is one version for story folders and one for universe folders. |
 | `CLAUDE.md` | `@AGENTS.md`, so Claude Code reads the same instructions. |
 | `RULES.md`, `HISTORY.md` | Not written by `lu init`: `AGENTS.md` asks the agent to keep them. `RULES.md` holds what you have settled (viewpoint, tense, voice, naming); `HISTORY.md` is a dated log of what was done, decided and left open. A new session reads both, so sessions can stay short. Sync leaves them alone. |
-| `.claude/skills/*/SKILL.md` | The `writing-feedback` and `encyclopedia-check` skills, which load the in-app AI Assistant's instructions with `lu assistant`, and the `chapter-draft`, `story-review`, `continuity-check` and `world-rules` writing skills. |
+| `.claude/skills/*/SKILL.md` | Local writing and review skills, including revision impact in `continuity-check`. The `writing-feedback` skill can also request hosted instructions. The `encyclopedia-check` skill uses the hosted assistant. |
 | `.mcp.json` | Starts `lu mcp` for Claude Code and T3 Code. |
 | `.claude/settings.json` | Pre-approves the `literary-universe` MCP server for Claude Code (merged into an existing file). |
 | `.codex/config.toml` | The same MCP server for Codex in a trusted folder. |
@@ -256,6 +256,53 @@ Agent setup:
   `lu mcp --tools stories,stories-write,publish`; `publish` is opt-in. The server
   logs to stderr only and answers tool calls with a sign-in hint until
   `lu login` has run (or `LU_TOKEN` is set).
+
+### Update writing skills without syncing drafts
+
+After upgrading the CLI, run these in a story or universe folder, or add
+`--directory <folder>` to either command.
+
+```sh
+lu skills diff
+lu skills update
+```
+
+Both commands work offline with the guidance bundled in the installed CLI.
+They do not require a login or Git. Repeating `lu init` runs a two-way sync
+and leaves existing skills in place.
+
+- `diff` shows a patch for each changed file. Redirect or pipe its output for
+  JSON with the CLI version and patches. These can include your private
+  instructions. Keep them local.
+- `update` shows a summary and asks before writing. Without a terminal it
+  only previews. Pass `--yes` to apply the safe changes without prompting.
+  The `updated` list names files actually written.
+- Missing files are added. Outdated copies of released guidance are
+  replaced. Customized or unrecognized files stay untouched, even with
+  `--yes`. Review their patches and merge the parts you want by hand.
+  An empty `changes` list means the guidance already matches.
+- Only `AGENTS.md` and the bundled `.claude/skills/*/SKILL.md` files
+  are eligible. Your own skills, notes, settings, covers and drafts stay
+  in place. Start a new agent session to pick up the changes.
+
+### Check the impact of a revision
+
+In a writing agent with access to the project folder, try asking
+
+> Use continuity-check. Compare chapters 3 and 7 with my last commit.
+> I moved the ferry cancellation. Which decisions in chapters 1–8 of the
+> English draft need another look? Review only.
+
+You can also paste before and after excerpts, select files, or describe a
+hypothetical move. The agent traces what changed to dependent passages,
+quotes the evidence, checks for other explanations and tells you what still
+works. With only one version, it can check current continuity but cannot
+verify what changed.
+
+This is a local skill for your writing agent. It instructs the agent to
+leave the folder unchanged and skip LU sync. Your agent may still send
+the text to its model provider. Ask for hosted feedback explicitly to
+review drafts saved on Literary Universe.
 
 ## Claude plugin
 
@@ -522,8 +569,9 @@ or `worldbuilding`. `lu assistant universe` checks one encyclopedia entry
 against the chapters that name it, a page at a time: run it again with the
 `nextChapterOffset` it returns. That check needs a plan that includes the
 universe assistant. Both need a personal sign-in (`lu login` or a personal
-key); organization keys cannot load them. The `writing-feedback` and
-`encyclopedia-check` skills in folders made by `lu init` call these commands.
+key). Organization keys cannot load them. In folders made by `lu init`,
+`writing-feedback` uses the writing command for hosted feedback on request.
+`encyclopedia-check` uses the universe command.
 
 ## Development
 

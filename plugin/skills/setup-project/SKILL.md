@@ -48,6 +48,13 @@ a folder that already has files, such as an Obsidian vault: it leaves other
 notes alone and writes only the files that are missing. Add `--language`
 to sync only one language's editions.
 
+For an existing notes folder, `lu skills diff` previews guidance changes
+offline. With the author's approval, `lu skills update --yes` installs
+missing and outdated stock guidance and leaves customized files alone.
+Reinitializing syncs pending drafts. For local feedback, skip sync and
+follow the folder's review instructions, including the revision impact
+pass for comparing versions.
+
 The folder holds Markdown notes, the same format the Obsidian plugin uses:
 
 - Story folder: `Story.md` and one note per chapter, `01 Title.md`, with
