@@ -1,70 +1,103 @@
 ---
 name: chapter-draft
-description: Drafts or rewrites chapter text with the author. A brief names the encyclopedia entries involved, a sample settles the voice, the chapter is reviewed in three levels, and fixes stay inside a written scope. Use when the author asks you to write or rewrite a chapter or scene.
+description: Draft or rewrite a chapter or scene with the writer, from agreeing on the brief and voice through review, fixes and saving.
 ---
 
 # Chapter draft
 
-Write what the author asked for, one chapter per request. Each step is done when its last line says so.
+Work on one chapter per request. In a local project, use `session-handoff`
+to resume the right story and edition before editing. Read `RULES.md` for
+the writer’s preferences. Keep session notes local and skip logging if asked.
 
-In a local folder, use `session-handoff` to resume from the relevant story
-and edition before editing. Check the project's `RULES.md` for settled
-preferences. Respect the author's choice to skip logging. Keep notes local.
+## 1. Agree on the brief
 
-## 1. Brief
+Before drafting, show the writer a brief that covers these points.
 
-Before any prose, write the brief and show it to the author:
+- What changes from the start of the chapter to the end.
+- Relevant story goals from the overview (`lu story notes <story-id>`
+  or `get-story`).
+- Viewpoint, tense and voice from `RULES.md` and earlier chapters.
+- Where the previous chapter left each character and which threads
+  remain open in `HISTORY.md`.
+- The writer’s target length.
+- Each character, place, object or world rule with an encyclopedia entry.
+  Read each entry and quote the facts the chapter needs.
 
-- What changes between the chapter's start and its end.
-- What the author intends for the story, from its overview notes (`lu story notes <story-id>` or `get-story`), where they bear on this chapter.
-- Viewpoint, tense and voice, from this story's rules in `RULES.md` and its chapters already written.
-- Every encyclopedia entry the chapter touches, by name: characters, places, objects, world rules. Read each one and quote the facts the chapter depends on. In a universe folder the entries are the notes under `Encyclopedia/`. Otherwise find each entry's ID with `list-encyclopedia-entries` and read it with `get-encyclopedia-entry`, through the MCP server. A story outside any universe has no encyclopedia: say so in the brief and take the facts from its chapters. An entry that should exist and does not is a question for the author.
-- Where the previous chapter left each character involved, and this story's open threads in `HISTORY.md`.
-- The length the author wants.
+Find entries in `Encyclopedia/` in a universe folder. Elsewhere, use
+`list-encyclopedia-entries` and `get-encyclopedia-entry` through MCP.
+Ask about missing entries. For a story without a universe, explain in
+the brief that you’ll use earlier chapters as the source of facts.
 
-Done when the author has agreed to the brief.
+Wait for the writer to approve the brief.
 
-## 2. Sample
+## 2. Settle the voice
 
-When the story has no chapter in this voice yet, or the author wants the voice changed, write one scene of about 300 words as a sample and wait for the author's verdict. With permission, record what they settle in their words in the local project's plain `RULES.md`. Leave unrelated, linked or synced files alone.
+If the writer wants a new voice or no chapter uses this voice yet,
+draft a sample scene of about 300 words and wait for approval. Otherwise
+keep the agreed voice.
 
-Done when a sample is approved, or the existing chapters already set the voice and the author keeps it.
+With permission, record the writer’s choice in their own words in the
+local project’s plain `RULES.md`. Leave unrelated, linked or synced files alone.
 
 ## 3. Draft
 
-Write the chapter from the brief. Take a fact from the brief, the entries it names or the earlier chapters. A fact the scene needs and none of them holds is a gap: mark it `[?]` in the text and list it for the author. Do not invent canon to fill it.
+Draft the chapter from the approved brief. Draw facts from the brief,
+the entries it names and earlier chapters. Mark gaps `[?]` in the text and
+list them for the writer. Never invent canon to fill a gap.
 
-Set `ai_model: <your exact model id>` in the note's frontmatter before `lu sync`, or pass `--ai-model` / `aiModel` when you save through the CLI or MCP. The line names the model that last wrote the text, so your ID replaces another model's. Never delete the line.
-
-Done when the chapter covers the brief's change from start to end.
+Set `ai_model: <your exact model id>` in the note’s frontmatter before
+`lu sync`, or pass `--ai-model` / `aiModel` when saving via CLI or MCP.
+Replace the previous model’s ID with yours. Never delete the field.
 
 ## 4. Review
 
-Read the draft against the brief, `RULES.md` and the entries named in the brief. Sort every finding into three levels, each with the passage quoted:
+Check the whole brief, every entry it names and each relevant rule in
+`RULES.md`. Quote the passage for each finding and show the writer the
+findings in these groups.
 
-- **Obvious**: a reader would notice. A contradiction with an entry or an earlier chapter that a scene or the plot rests on, a broken rule from `RULES.md`, a wrong name, a scene where nothing changes.
-- **Worth a look**: probably a problem, depending on what the author intends.
-- **Detail**: polish that can wait, and a contradiction nothing rests on, such as an eye colour mentioned once.
-
-Done when every entry and rule from the brief has been checked against the draft and the findings are shown to the author.
+- **Obvious** — A reader would notice a wrong name, a broken rule, a
+  scene where nothing changes or a contradiction that affects the plot.
+- **Worth a look** — The writer’s intent could explain the issue.
+- **Detail** — Polish or a discrepancy that changes nothing else,
+  such as a passing mention of eye colour.
 
 ## 5. Fix
 
-Write the scope first: which findings you will fix and which passages they touch. Show it and wait for the author's go-ahead; they may cut it down. Then change those passages and leave every other sentence as it is.
+List the findings you plan to fix and the passages you would change.
+Wait for approval. Edit only those passages the writer approves.
 
-A passage gets two attempts. When the second still fails its finding, stop and give the author both versions and the finding.
-
-Done when each finding in the scope is fixed or handed back.
+Try each passage at most twice. If the problem remains, give the writer
+both versions and the unresolved finding.
 
 ## 6. Close
 
-Go through every `[?]` left in the chapter with the author. One they answer is written in; one they leave open stays marked and remains open in the handoff. Tell the author that a chapter with a `[?]` in it is not ready to publish.
+Review each `[?]` with the writer. Write in their answers and leave
+unanswered questions marked. Warn that the chapter isn’t ready to
+publish while any markers remain.
 
-Ask the author whether to save the chapter now. `lu sync` sends everything `lu status` lists, not this chapter alone, so read that list to them first. It saves the chapter as a draft and does not publish it. A replaced cover is the exception, because readers see it at once: when the list has a note of kind `story` or `universe` (`Story.md`, `Universe.md`, whatever the file is called), check whether its cover file changed and say so. After the sync, read its report. The chapter is saved when the report lists its note under `pushed`. When the report lists a failure for it, or the sync stops without a report, the save is unconfirmed: look for the chapter with `lu chapters <story-id>` before you edit the note or sync again, because a changed note synced again can create the chapter twice. That command shows the first 25 chapters; for a longer story, page through `list-chapters` on the MCP server. When the report lists neither, the chapter was not sent; tell the author what the report says instead. When they want it kept back, do not sync, and tell them that the folder's next sync sends it.
+### Decide whether to save
 
-After the save decision follow **Leave a handoff** in `session-handoff`
-once. Include every remaining `[?]` and the actual save outcome. Outside
-a local project give the recap in chat only.
+Show everything `lu status` lists. One `lu sync` sends it all. For a
+story or universe note, check for a changed cover and warn that readers
+can see it immediately. Chapters save as drafts.
 
-Done when each `[?]` is answered or identified as open and the handoff is
-complete or the author opted out.
+Run `lu sync` only if the writer approves the full list. If they hold
+back any draft, skip sync and explain that the next sync will send it.
+
+### Check the sync report
+
+After an approved sync, find the chapter’s note in the report.
+
+- **Under `pushed`** — The draft was saved.
+- **Failed or no report** — The save is unconfirmed. Before editing or
+  syncing again, check `lu chapters <story-id>` with the writer’s permission.
+  It lists the first 25 chapters. For longer stories, page through
+  `list-chapters` via MCP. Retrying too soon can create a duplicate.
+- **Neither pushed nor failed** — The chapter wasn’t sent. Tell the
+  writer what the report says.
+
+### Leave one handoff
+
+Unless the writer opts out, follow **Leave a handoff** in `session-handoff`
+once after the save decision. Include the save outcome and every remaining
+`[?]`. Outside a local project, give the recap in chat only.
