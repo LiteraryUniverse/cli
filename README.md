@@ -126,7 +126,7 @@ its organization's stories and universes. Page with `--first` and `--after`.
 
 Run `lu` after installing the package, or substitute
 `node dist/main.js` or `bun dist/main.js` during development. Output is
-JSON on stdout. Change summaries and errors use newline-delimited JSON on stderr;
+JSON on stdout except for help, version and interactive skill diffs. Change summaries and errors use newline-delimited JSON on stderr;
 failed or partially successful commands exit with status 1.
 
 ## Local folders
@@ -392,7 +392,8 @@ commands. In a folder set up for `lu sync`, `lu pull`, `lu push` and
 `lu refresh` fail with `VAULT_FOLDER`; `lu status` shows the sync status there.
 To switch a `lu pull` folder to notes, push its changes, then run
 `lu init story STORY_ID` in it. The old `chapters/` folder stays and is no
-longer synced; delete the old `AGENTS.md` first to get the new one.
+longer synced. After migration, use `lu skills diff` and `lu skills update`
+to refresh older guidance, including the original project guide.
 
 The Markdown files are the server's own Markdown form of each draft. Pushing a
 changed `.md` sends Markdown and the server converts it with the editor's

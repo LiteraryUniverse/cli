@@ -33,5 +33,5 @@ so authors can skip releases. Only record published tags.
 
 If you add a title or ID substitution in a project guide, update
 `originalGuide` in `src/skills.ts` so it can still recognize the rendered
-template on the next upgrade. The fixtures in `test/fixtures/skills-v0.7`
+template on the next upgrade. The fixtures in `test/fixtures/skills-v*`
 are verbatim release files. Keep them unchanged.

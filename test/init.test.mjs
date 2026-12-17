@@ -644,6 +644,7 @@ test('skills refuse a non-vault, unknown action and linked skill directories bef
 		run(['skills', action, '--yes', '--directory', folder])
 	assert.equal(lastError(await cmd('update')).code, 'NOT_A_VAULT')
 	assert.equal(lastError(await cmd('install')).code, 'BAD_USER_INPUT')
+	assert.equal(lastError(await cmd('diff')).code, 'BAD_USER_INPUT')
 	const scoped = await run([
 		'skills',
 		'update',
@@ -720,5 +721,158 @@ test('a session handoff survives a new session and stays out of sync in both lay
 		assert.equal(JSON.stringify(requests).includes('keep the pauses'), false)
 		assert.equal(read('HISTORY.md'), history)
 		assert.equal(read('RULES.md'), rules)
+	}
+})
+
+test('generated guides keep multiline metadata out of instructions and reject unsafe IDs', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { folder, write, read, run, state, baseUrl } = project
+	state.story.title = 'Book\n## Injected heading'
+	const first = await run(['init', 'story', 'story', '--directory', folder])
+	assert.equal(first.code, 0, first.stderr)
+	assert.match(read('AGENTS.md'), /^# story\n/)
+	assert.doesNotMatch(read('AGENTS.md'), /Injected heading/)
+	rmSync(join(folder, 'AGENTS.md'))
+	await skills(project, 'update', '--yes')
+	assert.doesNotMatch(read('AGENTS.md'), /Injected heading/)
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 'story; command' },
+		}),
+	)
+	const result = await run(['skills', 'update', '--yes', '--directory', folder])
+	assert.equal(lastError(result).code, 'INVALID_PROJECT')
+})
+
+test('an edit late in the preview prevents earlier files from being installed', async (t) => {
+	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { folder, write, read, baseUrl } = await fixture(t)
+	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
+	write('Story.md', '# A book')
+	const changes = await skillChanges(folder, config)
+	const path = changes.at(-1).path
+	write(path, 'Local changes')
+	assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+	assert.equal(read(path), 'Local changes')
+	assert.equal(existsSync(join(folder, 'AGENTS.md')), false)
+})
+
+test('after migration the legacy 0.4 story guide and continuity skill are recognized', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { write, read, requests, baseUrl } = project
+	const legacy = (name) =>
+		readFileSync(
+			new URL(`./fixtures/skills-v0.4/${name}.md`, import.meta.url),
+			'utf8',
+		)
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 'story' },
+		}),
+	)
+	write(
+		'AGENTS.md',
+		legacy('story')
+			.replaceAll('{{title}}', 'My story')
+			.replaceAll('{{id}}', 'story'),
+	)
+	write(installed('continuity-check'), legacy('continuity-check'))
+	const { updated } = await skills(project, 'update', '--yes')
+	assert.ok(updated.includes('AGENTS.md'))
+	assert.ok(updated.includes(installed('continuity-check')))
+	assert.match(read('AGENTS.md'), /session-handoff/)
+	assert.match(read(installed('continuity-check')), /Revision impact/)
+	assert.equal(requests.length, 0)
+})
+
+test('editing the guide during staging keeps the new work and removes the temporary file', async (t) => {
+	const { default: fs } = await import('node:fs')
+	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { folder, write, read, baseUrl } = await fixture(t)
+	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
+	write(
+		'AGENTS.md',
+		released('story').replaceAll('{{title}}', 'Léa').replaceAll('{{id}}', 's'),
+	)
+	const changes = await skillChanges(folder, config)
+	const save = fs.writeFileSync
+	try {
+		fs.writeFileSync = (path, ...args) => {
+			save(path, ...args)
+			if (String(path).startsWith(join(folder, 'AGENTS.md.')))
+				save(join(folder, 'AGENTS.md'), 'Concurrent edit')
+		}
+		assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+	} finally {
+		fs.writeFileSync = save
+	}
+	assert.equal(read('AGENTS.md'), 'Concurrent edit')
+	assert.deepEqual(fs.readdirSync(folder), ['AGENTS.md'])
+})
+
+test('upgrading a universe guide preserves the title and all universe ID references', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { read, write, baseUrl } = project
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'universe', universeId: 'u1' },
+		}),
+	)
+	write(
+		'AGENTS.md',
+		released('universe')
+			.replaceAll('{{title}}', 'Oceán')
+			.replaceAll('{{id}}', 'u1'),
+	)
+	const { updated } = await skills(project, 'update', '--yes')
+	assert.ok(updated.includes('AGENTS.md'))
+	const guide = read('AGENTS.md')
+	assert.match(guide, /^# Oceán\n/)
+	assert.match(guide, /lu story create --universe u1/)
+	assert.match(guide, /lu universe notes update u1/)
+	assert.deepEqual((await skills(project, 'diff')).changes, [])
+})
+
+test('missing guides use a matching local title or fall back to the ID without touching draft metadata', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { read, write, baseUrl, folder } = project
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 's1' },
+		}),
+	)
+	for (const [title, expected] of [
+		['"Book 1: Dawn"', 'Book 1: Dawn'],
+		['Book 1: Dawn', 's1'],
+		['"  "', 's1'],
+		['|-\n  Line 1\n  Line 2', 's1'],
+	]) {
+		const note = `---\nlu_kind: story\nlu_id: s1\ntitle: ${title}\n---\n`
+		write('Story.md', note)
+		await skills(project, 'update', '--yes')
+		assert.equal(read('AGENTS.md').split('\n')[0], `# ${expected}`)
+		assert.equal(read('Story.md'), note)
+		assert.deepEqual((await skills(project, 'diff')).changes, [])
+		rmSync(join(folder, 'AGENTS.md'))
 	}
 })

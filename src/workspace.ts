@@ -266,6 +266,7 @@ export async function initWorkspace(
 			: await client.universe({ id: input.id })
 	if (!work) fail('NOT_FOUND', `No ${input.kind} with this ID`)
 	const title = work?.title ?? input.id
+	const agents = projectGuide(input.kind, title, input.id)
 	const root = input.directory
 	mkdirSync(root, { recursive: true })
 	// An existing folder (an Obsidian vault, say) holds the author's own files,
@@ -287,7 +288,6 @@ export async function initWorkspace(
 		mcpServers: { 'literary-universe': { command: 'lu', args } },
 	}
 	const codexConfig = `[mcp_servers.literary-universe]\ncommand = "lu"\nargs = ${JSON.stringify(args)}\n`
-	const agents = projectGuide(input.kind, title, input.id)
 	writeNew(root, 'AGENTS.md', agents, written)
 	writeNew(root, 'CLAUDE.md', '@AGENTS.md\n', written)
 	writeNew(
@@ -302,7 +302,7 @@ export async function initWorkspace(
 	for (const { path, text } of skillFiles()) writeNew(root, path, text, written)
 	if (legacy && !written.includes('AGENTS.md'))
 		process.stderr.write(
-			`${JSON.stringify({ event: 'legacy-project', message: 'chapters/ and .lu/project.json are the old lu pull format, which lu sync does not use. AGENTS.md still describes that format: delete it and run lu init again for the new one.' })}\n`,
+			`${JSON.stringify({ event: 'legacy-project', message: 'chapters/ and .lu/project.json are the old lu pull format, which lu sync does not use. Run lu skills diff to check for old guidance and lu skills update to upgrade stock files. Merge custom changes manually.' })}\n`,
 		)
 	return {
 		kind: input.kind,

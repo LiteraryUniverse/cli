@@ -14,16 +14,19 @@ for (const tag of process.argv.slice(2)) {
 		{ encoding: 'utf8' },
 	)
 	for (const name of names.split('\n')) {
+		// Before vaults, the CLI only generated a story guide.
+		const key =
+			name === 'templates/AGENTS.md' ? 'templates/story/AGENTS.md' : name
 		if (
 			!/^(skills\/[^/]+\/SKILL|templates\/(story|universe)\/AGENTS)\.md$/.test(
-				name,
+				key,
 			)
 		)
 			continue
 		const text = execFileSync('git', ['show', `${tag}:${name}`])
 		const hash = createHash('sha256').update(text).digest('hex')
-		stock[name] ??= {}
-		stock[name][hash] ??= tag
+		stock[key] ??= {}
+		stock[key][hash] ??= tag
 	}
 }
 writeFileSync(file, `${JSON.stringify(stock, null, 2)}\n`)

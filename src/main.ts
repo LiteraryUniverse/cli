@@ -461,6 +461,7 @@ async function skills(args: Args) {
 	if (
 		args.positionals.length !== 2 ||
 		!['diff', 'update'].includes(action) ||
+		(action === 'diff' && args.values.yes) ||
 		Object.keys(args.values).some(
 			(key) => !['directory', 'url', 'yes'].includes(key),
 		)

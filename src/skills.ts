@@ -1,12 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import {
+import fs, {
 	lstatSync,
 	mkdirSync,
 	readdirSync,
 	readFileSync,
 	renameSync,
 	unlinkSync,
-	writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,8 +37,17 @@ const render = (text: string, title: string, id: string) =>
 		field === 'title' ? title : id,
 	)
 
-export const projectGuide = (kind: Kind, title: string, id: string) =>
-	render(bundled(templatePath(kind)), title, id)
+export function projectGuide(kind: Kind, title: string, id: string) {
+	// IDs appear in command examples and titles in Markdown headings.
+	if (typeof id !== 'string' || !/^[a-zA-Z0-9_][a-zA-Z0-9_-]*$/.test(id))
+		throw new LiteraryUniverseApiError(
+			'INVALID_PROJECT',
+			'Invalid story or universe ID',
+		)
+	const safeTitle =
+		!title.trim() || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(title) ? id : title
+	return render(bundled(templatePath(kind)), safeTitle, id)
+}
 
 // Undo only the substitutions in released guides. Require an exact round trip
 // before trusting a hash, even for short IDs that also occur in ordinary text.
@@ -92,6 +100,21 @@ type Change = {
 	stockSince?: string
 }
 
+function noteTitle(note: string, kind: Kind, id: string) {
+	try {
+		const { meta } = splitNote(note, { parse, stringify })
+		if (
+			meta.lu_kind === kind &&
+			meta.lu_id === id &&
+			typeof meta.title === 'string'
+		)
+			return meta.title
+	} catch {
+		// In-progress YAML should not block an offline skill update.
+	}
+	return id
+}
+
 export async function skillChanges(
 	root: string,
 	config?: VaultConfig,
@@ -104,11 +127,6 @@ export async function skillChanges(
 		)
 	const kind = scope.kind
 	const id = scope.kind === 'story' ? scope.storyId : scope.universeId
-	if (typeof id !== 'string' || !id.trim())
-		throw new LiteraryUniverseApiError(
-			'INVALID_PROJECT',
-			'Missing story or universe ID',
-		)
 	const stock: Record<string, Record<string, string>> = JSON.parse(
 		bundled('templates/stock.json'),
 	)
@@ -117,9 +135,7 @@ export async function skillChanges(
 	let title = /^# ([^\r\n]+)/.exec(guide ?? '')?.[1]
 	if (!title) {
 		const note = local(root, kind === 'story' ? 'Story.md' : 'Universe.md')
-		const meta = splitNote(note ?? '', { parse, stringify }).meta
-		title =
-			meta.lu_id === id && typeof meta.title === 'string' ? meta.title : id
+		title = noteTitle(note ?? '', kind, id)
 	}
 	const files = [
 		{
@@ -171,24 +187,31 @@ export function preview(changes: Change[], patches: boolean) {
 
 export function applySkills(root: string, changes: Change[]) {
 	const updated: string[] = []
-	for (const { path, status, before, after } of changes) {
-		if (status === 'customized') continue
-		const destination = join(root, path)
+	const pending = changes.filter((change) => change.status !== 'customized')
+	function check({ path, before }: Change) {
 		if (local(root, path) !== before)
 			throw new LiteraryUniverseApiError(
 				'SKILL_CHANGED',
 				`${path} changed during review. Run lu skills diff again.`,
 			)
+	}
+	// Check the entire preview before writing, then each destination at commit.
+	for (const change of pending) check(change)
+	for (const change of pending) {
+		const { path, before, after } = change
+		const destination = join(root, path)
+		check(change)
 		if (before === undefined) {
 			mkdirSync(dirname(destination), { recursive: true })
-			writeFileSync(destination, after, { flag: 'wx' })
+			fs.writeFileSync(destination, after, { flag: 'wx' })
 		} else {
 			const temp = `${destination}.${randomUUID()}`
-			writeFileSync(temp, after, {
+			fs.writeFileSync(temp, after, {
 				flag: 'wx',
 				mode: lstatSync(destination).mode,
 			})
 			try {
+				check(change)
 				renameSync(temp, destination)
 			} catch (error) {
 				unlinkSync(temp)

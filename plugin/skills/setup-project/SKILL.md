@@ -65,15 +65,15 @@ The folder holds Markdown notes, the same format the Obsidian plugin uses:
   story folder for each story, `Encyclopedia/<category>/<name>.md` and
   `Comics/<title>.md`.
 
-Then the author opens Claude in the folder. Its `AGENTS.md` carries the
-working loop: `lu sync`, edit the notes, `lu status`, `lu sync`; how to add
-chapters and entries; how to resolve a conflict copy; and the AI disclosure:
-whenever Claude writes or rewrites text in a note, it sets `ai_model` to its
-exact model id in that note's frontmatter before syncing. The folder starts a
-second `literary-universe` server (`lu mcp`) with the same tools plus the ones
-that read local files: `set-cover`, `upload-comic-pages` and
-`replace-comic-page-image`. Inside the folder, change text through the notes
-and `lu sync`, so folder and server stay in step.
+Then the author opens Claude in the folder. Follow its `AGENTS.md` for
+edits. Run `lu status` first. Respect held drafts and reconcile unconfirmed
+saves. Before sending edits, show the full list and get approval. Set
+`ai_model` to the exact model ID in a synced note's frontmatter when
+Claude writes its text. Keep local handoffs free of frontmatter.
+
+The folder starts a second `literary-universe` server (`lu mcp`) with
+local file tools for covers and comic pages. Change draft text through
+the folder's notes so the local copy stays current.
 
 The planning notes that state the author's intent are not in the folder: a
 story's overview notes (concept, settings, theme, impact, outcome, audience,
