@@ -53,7 +53,9 @@ offline. With the author's approval, `lu skills update --yes` installs
 missing and outdated stock guidance and leaves customized files alone.
 Reinitializing syncs pending drafts. For local feedback, skip sync and
 follow the folder's review instructions, including the revision impact
-pass for comparing versions.
+pass for comparing versions. Use the folder's session handoff skill to
+resume from local history or leave a short entry after editing. A recap
+alone never edits the folder.
 
 The folder holds Markdown notes, the same format the Obsidian plugin uses:
 

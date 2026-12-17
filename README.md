@@ -285,6 +285,29 @@ and leaves existing skills in place.
   are eligible. Your own skills, notes, settings, covers and drafts stay
   in place. Start a new agent session to pick up the changes.
 
+### Resume a writing session
+
+Ask the writing agent in your project folder “Where did we leave Ivo in
+the English draft of Tides?” The `session-handoff` skill checks the latest
+matching history against the current chapter and points to one passage to
+reread. It reports what changed, the next open decision and any pending
+local edits. A recap or review alone leaves the folder untouched.
+
+After editing, the agent appends one entry to `HISTORY.md` unless you opt
+out. For example, “Ivo booked a room. Keep the silence at the counter.
+Check who told him about the cancellation. Held locally.” The handoff
+includes the story, chapter, edition and note location. A confirmed draft
+save and an uncertain save are recorded separately.
+
+`RULES.md` holds your standing choices. Both files live at the project
+root and stay outside LU sync. They can still be shared through Git,
+folder sharing or your agent's model provider. A held draft will be sent
+by the next sync. The handoff records your choice without changing how
+sync works.
+
+For an existing folder use `lu skills diff` and `lu skills update`. If
+you maintain custom instructions, merge the handoff references manually.
+
 ### Check the impact of a revision
 
 In a writing agent with access to the project folder, try asking

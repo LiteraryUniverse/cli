@@ -250,6 +250,7 @@ test('lu init story syncs into an existing folder and writes the agent workspace
 		'.claude/skills/chapter-draft/SKILL.md',
 		'.claude/skills/continuity-check/SKILL.md',
 		'.claude/skills/encyclopedia-check/SKILL.md',
+		'.claude/skills/session-handoff/SKILL.md',
 		'.claude/skills/story-review/SKILL.md',
 		'.claude/skills/world-rules/SKILL.md',
 		'.claude/skills/writing-feedback/SKILL.md',
@@ -578,6 +579,7 @@ test('skills diff previews a 0.7 project and update only touches released or mis
 	assert.match(byPath[continuity].patch, /\+## Revision impact/)
 	assert.equal(byPath[installed('story-review')].status, 'customized')
 	assert.equal(byPath[installed('chapter-draft')].status, 'missing')
+	assert.equal(byPath[installed('session-handoff')].status, 'missing')
 	assert.ok(!byPath[installed('custom')])
 	const preview = await skills(project, 'update')
 	assert.deepEqual(preview.updated, [])
@@ -595,6 +597,8 @@ test('skills diff previews a 0.7 project and update only touches released or mis
 	assert.match(read('AGENTS.md'), /^# Léa & \$1\n/)
 	assert.match(read('AGENTS.md'), /lu story notes story/)
 	assert.match(read('AGENTS.md'), /Review without saving/)
+	assert.match(read('AGENTS.md'), /session-handoff/)
+	assert.match(read(installed('chapter-draft')), /session-handoff/)
 	assert.match(read(continuity), /## Revision impact\r\n/)
 	assert.match(read(installed('writing-feedback')), /Local review \(default\)/)
 	for (const [path, text] of Object.entries(keep))
@@ -679,4 +683,42 @@ test('updates recheck the file after the preview', async (t) => {
 	write('AGENTS.md', 'New work')
 	assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
 	assert.equal(read('AGENTS.md'), 'New work')
+})
+
+test('a session handoff survives a new session and stays out of sync in both layouts', {
+	timeout: 30000,
+}, async (t) => {
+	for (const kind of ['story', 'universe']) {
+		const { folder, write, read, requests, run } = await fixture(t)
+		const command = async (...args) => {
+			const result = await run([...args, '--directory', folder])
+			assert.equal(result.code, 0, result.stderr)
+			return JSON.parse(result.stdout)
+		}
+		await command('init', kind, kind)
+		assert.match(read('AGENTS.md'), /session-handoff/)
+		assert.match(read(installed('session-handoff')), /## Resume \(read only\)/)
+		assert.ok(!existsSync(join(folder, 'HISTORY.md')))
+		const history =
+			'Older notes.\n\n2026-12-17 · The Long Night (story) · en · First Light (chapter)\nIvo paused. Check the warning. Held locally.\n'
+		const rules = 'The Long Night · Ivo · en — keep the pauses.\n'
+		write('HISTORY.md', history)
+		write('RULES.md', rules)
+		const chapter =
+			kind === 'story'
+				? '01 First Light.md'
+				: 'Stories/The Long Night/01 First Light.md'
+		write(chapter, read(chapter).replace('Dawn.', 'Ivo paused.'))
+		requests.length = 0
+		assert.deepEqual(await command('status'), [
+			{ path: chapter, kind: 'chapter', state: 'edited' },
+		])
+		assert.deepEqual((await command('skills', 'update', '--yes')).updated, [])
+		assert.equal(requests.length, 0)
+		assert.deepEqual((await command('sync')).pushed, [chapter])
+		assert.equal(JSON.stringify(requests).includes('Check the warning'), false)
+		assert.equal(JSON.stringify(requests).includes('keep the pauses'), false)
+		assert.equal(read('HISTORY.md'), history)
+		assert.equal(read('RULES.md'), rules)
+	}
 })

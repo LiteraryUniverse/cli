@@ -7,7 +7,9 @@ description: Drafts or rewrites chapter text with the author. A brief names the 
 
 Write what the author asked for, one chapter per request. Each step is done when its last line says so.
 
-`RULES.md` (what the author has settled) and `HISTORY.md` (a dated log of sessions) are notes at the root of the project folder. They have no `lu_kind`, so `lu sync` leaves them alone. When one is missing, create it. In a universe folder, a rule that holds for one story sits under a heading with that story's title, and each `HISTORY.md` entry names its story.
+In a local folder, use `session-handoff` to resume from the relevant story
+and edition before editing. Check the project's `RULES.md` for settled
+preferences. Respect the author's choice to skip logging. Keep notes local.
 
 ## 1. Brief
 
@@ -24,7 +26,7 @@ Done when the author has agreed to the brief.
 
 ## 2. Sample
 
-When the story has no chapter in this voice yet, or the author wants the voice changed, write one scene of about 300 words as a sample and wait for the author's verdict. Record what they settle in `RULES.md`, in their words.
+When the story has no chapter in this voice yet, or the author wants the voice changed, write one scene of about 300 words as a sample and wait for the author's verdict. With permission, record what they settle in their words in the local project's plain `RULES.md`. Leave unrelated, linked or synced files alone.
 
 Done when a sample is approved, or the existing chapters already set the voice and the author keeps it.
 
@@ -56,10 +58,13 @@ Done when each finding in the scope is fixed or handed back.
 
 ## 6. Close
 
-Go through every `[?]` left in the chapter with the author. One they answer is written in; one they leave open stays marked and goes into `HISTORY.md` as open. Tell the author that a chapter with a `[?]` in it is not ready to publish.
+Go through every `[?]` left in the chapter with the author. One they answer is written in; one they leave open stays marked and remains open in the handoff. Tell the author that a chapter with a `[?]` in it is not ready to publish.
 
 Ask the author whether to save the chapter now. `lu sync` sends everything `lu status` lists, not this chapter alone, so read that list to them first. It saves the chapter as a draft and does not publish it. A replaced cover is the exception, because readers see it at once: when the list has a note of kind `story` or `universe` (`Story.md`, `Universe.md`, whatever the file is called), check whether its cover file changed and say so. After the sync, read its report. The chapter is saved when the report lists its note under `pushed`. When the report lists a failure for it, or the sync stops without a report, the save is unconfirmed: look for the chapter with `lu chapters <story-id>` before you edit the note or sync again, because a changed note synced again can create the chapter twice. That command shows the first 25 chapters; for a longer story, page through `list-chapters` on the MCP server. When the report lists neither, the chapter was not sent; tell the author what the report says instead. When they want it kept back, do not sync, and tell them that the folder's next sync sends it.
 
-Append an entry to `HISTORY.md`: the date, the story, what was drafted, what the author decided, what is open, and whether the chapter was saved, is held back, or its save is unconfirmed. The next chapter starts in a new session, which reads `RULES.md` and `HISTORY.md` instead of this conversation.
+After the save decision follow **Leave a handoff** in `session-handoff`
+once. Include every remaining `[?]` and the actual save outcome. Outside
+a local project give the recap in chat only.
 
-Done when every `[?]` is answered or logged as open, and `HISTORY.md` has the entry.
+Done when each `[?]` is answered or identified as open and the handoff is
+complete or the author opted out.
