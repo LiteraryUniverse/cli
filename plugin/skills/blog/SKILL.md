@@ -37,7 +37,8 @@ If hosted tools are missing, use `lu blogs`, `lu blog posts` and
   as `expectedVersion`. On `MARKDOWN_UNSUPPORTED` or `CONTENT_UNSUPPORTED`,
   leave the body untouched and use the web editor for its formatting.
 - **Translate** — Use `translate-blog-post` with a language code such as
-  `cs`. A new translation stays unpublished. Always provide a title.
+  `cs` and the approved post’s `expectedVersion`. A new translation stays
+  unpublished. Always provide a title.
   Include Markdown unless the writer wants an empty draft.
 - **AI disclosure** — Let the writer choose `isAIGenerated` and `aiModel`.
   If you wrote most of the text, ask before saving.

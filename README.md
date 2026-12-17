@@ -230,7 +230,7 @@ contacting the server.
 | `AGENTS.md` | The folder layout, the sync, edit, status, sync loop, the AI disclosure rule (set `ai_model` in every note the agent writes), and the rule that the agent publishes nothing without the author's go-ahead. There is one version for story folders and one for universe folders. |
 | `CLAUDE.md` | `@AGENTS.md`, so Claude Code reads the same instructions. |
 | `RULES.md`, `HISTORY.md` | Not written by `lu init`: `AGENTS.md` asks the agent to keep them. `RULES.md` holds what you have settled (viewpoint, tense, voice, naming); `HISTORY.md` is a dated log of what was done, decided and left open. A new session reads both, so sessions can stay short. Sync leaves them alone. |
-| `.claude/skills/*/SKILL.md` | Local writing and review skills, including revision impact in `continuity-check`. The `writing-feedback` skill can also request hosted instructions. The `encyclopedia-check` skill uses the hosted assistant. |
+| `.claude/skills/*/SKILL.md` | Local writing and review skills, including revision impact in `continuity-check`. The `writing-feedback` skill can also request hosted instructions. The `encyclopedia-check` skill compares local text by default and can check saved LU drafts on request. |
 | `.mcp.json` | Starts `lu mcp` for Claude Code and T3 Code. |
 | `.claude/settings.json` | Pre-approves the `literary-universe` MCP server for Claude Code (merged into an existing file). |
 | `.codex/config.toml` | The same MCP server for Codex in a trusted folder. |
@@ -345,7 +345,7 @@ the CLI nor a local folder. It connects Claude to the hosted MCP server at
 | `encyclopedia-check` | An entry checked against your chapters. Needs a plan that includes the universe assistant. |
 | `persona` | A role for the conversation: line editor, story editor, continuity checker, brainstorming partner, character coach or worldbuilder. In Claude Code: `/literary-universe:persona brainstorm`. |
 
-The two feedback skills and `persona` load the in-app assistant's instructions
+Outside a local project, the two feedback skills and `persona` load the in-app assistant's instructions
 and context from the server (`load-writing-skill`, `load-universe-skill`,
 `load-persona`), so they follow its changes without a plugin update. The others show you each change and wait
 for your approval before saving it.
@@ -374,9 +374,12 @@ runs an SDK release that has them.
 For a local project, ask Claude Code to set one up (the `setup-project` skill
 runs `lu login` and `lu init story` or `lu init universe`). In that folder the plugin's hosted server and
 the folder's `lu mcp` server run side by side: the hosted one has the feedback
-skills, the local one reads files for covers and comic pages.
+skills, the local one reads files for covers and comic pages. Reviews in
+a project folder use local text by default. Ask for hosted feedback to
+check the drafts saved on LU. A hosted check leaves local edits out.
 
-Whenever the skills write text for you, they pass the AI disclosure with it.
+For AI-written text, the skills use the disclosure fields available for
+each type of content. The entry translation tool has no model field.
 
 ## Legacy `lu pull` folders
 
@@ -579,8 +582,8 @@ only after checking the result.
 ## AI Assistant skills
 
 The in-app AI Assistant's feedback instructions stay on Literary Universe.
-`lu assistant` loads them with fresh story context, so a local agent gives
-the same feedback:
+`lu assistant` loads them with fresh story context, so a local agent can review
+saved drafts with those instructions:
 
 ```sh
 lu assistant writing STORY_ID --skill proofreading [--chapter CHAPTER_ID] [--language LOCALE]
@@ -595,7 +598,7 @@ against the chapters that name it, a page at a time: run it again with the
 universe assistant. Both need a personal sign-in (`lu login` or a personal
 key). Organization keys cannot load them. In folders made by `lu init`,
 `writing-feedback` uses the writing command for hosted feedback on request.
-`encyclopedia-check` uses the universe command.
+`encyclopedia-check` uses the universe command on request.
 
 ## Development
 

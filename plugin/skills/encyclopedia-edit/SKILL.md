@@ -27,10 +27,13 @@ The writer decides what’s canon.
 5. **Verify.** Report the entry ID on success. If the result is unclear,
    read the entry before retrying.
 
-Pass the `version` the writer reviewed as `expectedVersion` for that edition.
+Read the requested edition with `get-encyclopedia-entry`. For translations,
+pass its `language` when reading, translating and releasing. Use the
+reviewed edition’s `version` as `expectedVersion`.
 On `VERSION_CONFLICT`, reread, show the changes and ask again. Pass your
 exact model ID as `aiModel` for text you write or rewrite. Omit it for
-the writer’s own words.
+the writer’s own words. `translate-encyclopedia-entry` has no `aiModel` field.
+Tell the writer before saving AI-written translations.
 
 **Local folders** — In a `lu init universe` project, edit the notes under
 `Encyclopedia/<category>/`. Start with the summary, then use a

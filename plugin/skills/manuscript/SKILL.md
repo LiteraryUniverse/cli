@@ -42,6 +42,13 @@ For a new universe, use `encyclopedia-edit`.
 
 ## Chapters
 
+In a project folder, use `.claude/skills/chapter-draft/SKILL.md` for
+drafting and revisions. Use the folder’s handoff for resuming and closing.
+Follow `AGENTS.md` for local saves. Never save the same edit twice.
+
+For hosted translations, pass the same `language` when listing, reading,
+saving, renaming or publishing chapters. Verify the edition before acting.
+
 Keep supplied prose unchanged. Ask about unclear chapter breaks.
 Show any text you draft or rewrite for approval before saving.
 

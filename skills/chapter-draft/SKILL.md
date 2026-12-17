@@ -9,6 +9,10 @@ Work on one chapter per request. In a local project, use `session-handoff`
 to resume the right story and edition before editing. Read `RULES.md` for
 the writer’s preferences. Keep session notes local and skip logging if asked.
 
+Follow `AGENTS.md` before editing. If the writer wants local work only,
+skip hosted lookups and sync. Use local or supplied material, flag missing
+sources and record the draft as local.
+
 ## 1. Agree on the brief
 
 Before drafting, show the writer a brief that covers these points.

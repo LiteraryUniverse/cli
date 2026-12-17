@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { selectTools } from '@literary-universe/sdk/mcp'
+import { WRITING_SKILLS } from '../dist/assistant.js'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -45,5 +46,33 @@ test('plugin skills upload to claude.ai and name only real tools and skills', ()
 		assert.ok(fields.description.length <= 1024, name)
 		for (const [, mention] of body.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g))
 			assert.ok(known.has(mention), `${name} mentions unknown ${mention}`)
+	}
+})
+
+test('local and plugin reviews agree on the hosted tasks and local skill paths', () => {
+	for (const name of ['writing-feedback', 'encyclopedia-check']) {
+		const path = `skills/${name}/SKILL.md`
+		const local = read(path)
+		const hosted = read(`plugin/${path}`)
+		assert.ok(hosted.includes(`.claude/${path}`), name)
+		for (const kind of ['story', 'universe']) {
+			assert.ok(
+				read(`templates/${kind}/AGENTS.md`).includes(`.claude/${path}`),
+				kind,
+			)
+		}
+		for (const source of [local, hosted]) {
+			for (const field of ['instructions', 'note']) {
+				assert.ok(source.includes(`\`${field}\``), `${name} needs ${field}`)
+			}
+			if (name === 'encyclopedia-check') {
+				assert.match(source, /`nextChapterOffset`/)
+				assert.match(source, /`reportDiscrepancy`/)
+			} else {
+				for (const task of WRITING_SKILLS) {
+					assert.ok(source.includes(`\`${task}\``), `missing task ${task}`)
+				}
+			}
+		}
 	}
 })
