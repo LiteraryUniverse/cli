@@ -81,24 +81,29 @@ publish while any markers remain.
 
 ### Decide whether to save
 
-Show everything `lu status` lists. One `lu sync` sends it all. For a
-story or universe note, check for a changed cover and warn that readers
-can see it immediately. Chapters save as drafts.
+Show every change across the notes in `lu status`. One `lu sync` can
+send them all. Chapter text saves as a draft. On published work, warn
+that chapter titles, reading order, story details and covers can change
+for readers immediately.
 
 Run `lu sync` only if the writer approves the full list. If they hold
 back any draft, skip sync and explain that the next sync will send it.
 
 ### Check the sync report
 
-After an approved sync, find the chapter’s note in the report.
+Check each change separately. A chapter path under `pushed` confirms
+a draft save. A reorder appears as `Chapter order of …`. A title change
+can succeed even when `pushed` is empty.
 
-- **Under `pushed`** — The draft was saved.
-- **Failed or no report** — The save is unconfirmed. Before editing or
-  syncing again, check `lu chapters <story-id>` with the writer’s permission.
-  It lists the first 25 chapters. For longer stories, page through
-  `list-chapters` via MCP. Retrying too soon can create a duplicate.
-- **Neither pushed nor failed** — The chapter wasn’t sent. Tell the
-  writer what the report says.
+- **Conflict** — Leave it unresolved until the writer chooses a copy.
+- **Failed, missing or unclear result** — Mark the save unconfirmed.
+  Before editing or syncing again, get permission to check LU. Retrying
+  too soon can create a duplicate.
+
+Verify titles and order with `lu chapters <story-id>`. It lists the first
+25 chapters. For longer stories, page through `list-chapters` via MCP.
+Check uncertain text saves with `lu draft <chapter-id>`. For translations,
+use `--language <locale>` on both commands and `language` on MCP calls.
 
 ### Leave one handoff
 

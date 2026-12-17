@@ -33,6 +33,6 @@ conflicts. Find `lu_id` in `Universe.md`.
    with the questions the writer still needs to decide.
 
 Leave scenes and entries untouched during review. If the writer later
-requests an entry, include only rules they chose. Set
-`ai_model: <your exact model id>` in its frontmatter or pass
-`--ai-model` / `aiModel` when saving.
+requests an entry, include only rules they chose. For original entries,
+set `ai_model` to your exact model ID or pass `--ai-model` / `aiModel`.
+Warn before saving an entry translation that LU cannot record its model.

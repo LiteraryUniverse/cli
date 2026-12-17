@@ -72,12 +72,15 @@ Keep each writing session to one chapter or review pass.
    before another edit or sync, with the author's permission. Respect a
    request to work locally throughout.
 2. Edit the notes.
-3. `lu status` lists what the next sync will push, without contacting the
-   server.
-4. Before `lu sync`, confirm the full list with the author. A replaced
-   cover can go live immediately (see Images). If any draft is held back,
-   skip sync. Check the report for the edited note and leave one handoff.
-   If a skill already handled saving and closing, do not repeat either.
+3. Run `lu status` again. It lists notes, so inspect their changes too.
+   Chapter text saves as a draft. On published work, chapter titles,
+   reading order, story details and covers can change for readers at once.
+   Flag these changes before asking the author to approve the full list.
+4. Skip `lu sync` if any draft is held back. After an approved sync, check
+   the report and leave one handoff. A rename can succeed with an empty
+   `pushed` list. A reorder appears as `Chapter order of …`. Verify titles
+   and order separately from draft saves. Never repeat a save or handoff
+   already handled by a skill.
 
 ## Editing notes
 
@@ -149,8 +152,8 @@ through the CLI or the MCP server instead, pass `--ai-model <your model id>`
 ## Rules
 
 - Never publish or release anything without the author's explicit go-ahead in
-  this conversation. `lu sync` saves drafts, and saving a draft is not
-  publishing; a replaced cover is the exception (see Images).
+  this conversation. A draft save does not publish chapter text. Check
+  for live changes before syncing (see Working loop for edits).
 - The `literary-universe` MCP server (`.mcp.json`) offers the same operations
   as the CLI, plus story, universe and encyclopedia lookups. Its publish tools
   need `confirm: true`; without it they only report what would be published.

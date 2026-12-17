@@ -56,9 +56,9 @@ covers and comic pages. Follow `AGENTS.md` and edit the notes directly.
 - **Resume** — Use the folder’s session handoff skill. A recap is read-only.
   After editing, keep handoffs local and free of frontmatter.
 - **Edit** — Run `lu status` first. Keep held drafts local. Get permission
-  to check unconfirmed saves with LU before editing or syncing again. When you
-  write text, put your exact model ID in the synced note’s `ai_model`
-  frontmatter field. Show the full list and get approval before sending.
+  to check unconfirmed saves with LU before editing or syncing again. Follow
+  `AGENTS.md` for `ai_model` and translation limits. Flag changes that
+  readers can see immediately. Get approval for the full list before sync.
 - **Update guidance** — Preview offline with `lu skills diff`. After
   approval, run `lu skills update --yes` and check `updated`. Custom
   files stay untouched. Rerunning `lu init` can send pending drafts.

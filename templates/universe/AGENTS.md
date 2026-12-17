@@ -80,12 +80,15 @@ Keep each writing session to one chapter or review pass.
    before another edit or sync, with the author's permission. Respect a
    request to work locally throughout.
 2. Edit the notes.
-3. `lu status` lists what the next sync will push, without contacting the
-   server.
-4. Before `lu sync`, confirm the full list with the author. A replaced
-   cover can go live immediately (see Images). If any draft is held back,
-   skip sync. Check the report for the edited note and leave one handoff.
-   If a skill already handled saving and closing, do not repeat either.
+3. Run `lu status` again. It lists notes, so inspect their changes too.
+   Chapter text saves as a draft. On published work, chapter titles,
+   reading order, story details and covers can change for readers at once.
+   Flag these changes before asking the author to approve the full list.
+4. Skip `lu sync` if any draft is held back. After an approved sync, check
+   the report and leave one handoff. A rename can succeed with an empty
+   `pushed` list. A reorder appears as `Chapter order of …`. Verify titles
+   and order separately from draft saves. Never repeat a save or handoff
+   already handled by a skill.
 
 ## Editing notes
 
@@ -214,21 +217,22 @@ intent.
 
 ## AI disclosure
 
-Readers see which texts an AI wrote. Whenever you write or rewrite text in a
-chapter, entry, story or universe note, set
-`ai_model: <your exact model id>` (for example `ai_model: claude-opus-5-5`) in
-that note's frontmatter before you run `lu sync`. Never remove an `ai_model`
-that is already there. When you write through the CLI or the MCP server
-instead, pass `--ai-model <your model id>` (`lu save`, `lu create`,
-`lu story update`, `lu universe update`, `lu entry create`, `lu entry update`)
-or `aiModel` with every write. `lu entry image` takes `--ai-model` too, with
-the model that made the image.
+For text you write or rewrite in chapters (including translations),
+stories and original universe or entry notes, set
+`ai_model: <your exact model id>` in frontmatter before `lu sync`.
+Never remove an existing disclosure. For direct writes, pass `--ai-model`
+or `aiModel` where supported. For `lu entry image`, name the image model.
+
+Entry and universe translations have no model field in the save request.
+Sync can discard a local `ai_model` on these translations. Tell the writer
+before saving AI-written translations and get their approval. Never claim
+LU recorded the model for them.
 
 ## Rules
 
 - Never publish or release anything without the author's explicit go-ahead in
-  this conversation. `lu sync` saves drafts, and saving a draft is not
-  publishing; a replaced cover is the exception (see Images). Readers see an
+  this conversation. A draft save does not publish chapter text. Check
+  for live changes before syncing (see Working loop for edits). Readers see an
   entry only once it is released
   (`lu entry publish`); `lu_released` in its frontmatter shows what was
   released.

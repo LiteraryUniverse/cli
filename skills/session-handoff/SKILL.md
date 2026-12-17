@@ -47,8 +47,11 @@ with `lu_kind` or `lu_story`), leave it alone and use chat only.
 - Summarize the last scene change and the writer’s decision. Keep plans
   separate from events on the page. List open questions and remaining
   `[?]` markers. Give one next step and a scene to revisit.
-- Only mark a draft saved if its note appears under `pushed`. Mark held
-  drafts local and conflicts unresolved. For a failed or unclear save,
+- Record draft saves separately from renames and reorders. A chapter path
+  under `pushed` confirms a draft save. A rename may leave `pushed` empty.
+  A reorder has its own `Chapter order of …` line. Report only verified
+  changes. Mark held drafts local and conflicts unresolved.
+- For a failed or unclear save,
   write “Save unconfirmed. Check with LU before editing or syncing again.”
   Never retry a save from a handoff.
 

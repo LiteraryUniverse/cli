@@ -5,11 +5,14 @@ description: Use LU’s in-app Assistant to proofread or review a story or chapt
 
 # Writing feedback
 
-Never sync or edit during review. In a `lu init` folder, default to local
-text. Follow **Local review** in `.claude/skills/writing-feedback/SKILL.md`.
-If missing, review local or supplied text only. Stop there unless the
-writer requests hosted feedback. Then identify any local edits it omits
-and use the folder’s hosted instructions for its deployment.
+Never sync or edit during review.
+
+- **Outside a `lu init` folder**, go straight to **Hosted feedback**.
+- **In a project folder**, use the local review in
+  `.claude/skills/writing-feedback/SKILL.md`. If that file is missing,
+  use local or supplied text only. Stop after the local review.
+  If the writer requests a hosted review instead, explain which edits
+  it omits and use the folder’s LU deployment.
 
 ## Hosted feedback
 

@@ -182,10 +182,11 @@ lu status [--directory FOLDER]
 ```
 
 `lu sync` pulls, then pushes, and prints `{created, updated, pushed,
-conflicts, failures}` as JSON. Every write names the version it was based on,
-so a sync never replaces work saved on Literary Universe meanwhile. It exits
+conflicts, failures}` as JSON. Draft saves check the version you edited.
+A rename can succeed with an empty `pushed` list. A reorder has a separate
+`Chapter order of …` line. The command exits
 with status 1 when the report holds conflicts or failures. `lu status` lists
-what the next sync will push (`edited`, `new`, or `conflict`) without
+pending notes (`edited`, `new`, or `conflict`) without
 contacting the server.
 
 - A new note with `lu_kind: chapter` and a `title` in a story folder becomes a
@@ -217,17 +218,17 @@ contacting the server.
   `lu image prepare --file <source> --purpose story-cover --output <new-file>`
   (`universe-cover` for a universe), adding `--crop <left>,<top>,<width>,<height>`
   for an image that is not 2:3 (1:1 for a universe).
-- `ai_model` in a note's frontmatter is sent with every write of that note and
-  marks the text as written by that model.
-- Syncing never publishes or releases anything. A cover is the exception to
-  drafts: readers of a published story or universe see a replaced cover as
-  soon as it syncs.
+- `ai_model` identifies the model that wrote the text. Entry and universe
+  translations cannot send this field. Sync can drop it from those notes.
+- Sync saves chapter text as a draft. On published work, readers can see
+  chapter renames, changes in reading order, story details and new covers
+  as soon as they sync.
 
 `lu init` also writes the files a writing agent needs:
 
 | File | Purpose |
 | --- | --- |
-| `AGENTS.md` | The folder layout, the sync, edit, status, sync loop, the AI disclosure rule (set `ai_model` in every note the agent writes), and the rule that the agent publishes nothing without the author's go-ahead. There is one version for story folders and one for universe folders. |
+| `AGENTS.md` | The folder layout, the sync, edit, status, sync loop, the AI disclosure rule (set `ai_model` where supported), and the rule that the agent publishes nothing without the author's go-ahead. There is one version for story folders and one for universe folders. |
 | `CLAUDE.md` | `@AGENTS.md`, so Claude Code reads the same instructions. |
 | `RULES.md`, `HISTORY.md` | Not written by `lu init`: `AGENTS.md` asks the agent to keep them. `RULES.md` holds what you have settled (viewpoint, tense, voice, naming); `HISTORY.md` is a dated log of what was done, decided and left open. A new session reads both, so sessions can stay short. Sync leaves them alone. |
 | `.claude/skills/*/SKILL.md` | Local writing and review skills, including revision impact in `continuity-check`. The `writing-feedback` skill can also request hosted instructions. The `encyclopedia-check` skill compares local text by default and can check saved LU drafts on request. |
@@ -342,13 +343,14 @@ the CLI nor a local folder. It connects Claude to the hosted MCP server at
 | `comics` | Comics, manga and webtoons: chapters, page order, alt text, lettering. |
 | `blog` | Blog posts on personal and organization blogs: write, translate, publish. Pages and menus through the `lu` CLI in Claude Code. |
 | `writing-feedback` | Proofreading, tone, consistency, developmental, dialogue and worldbuilding feedback. |
-| `encyclopedia-check` | An entry checked against your chapters. Needs a plan that includes the universe assistant. |
+| `encyclopedia-check` | Compare an entry with your chapters. Only the hosted check requires a plan with the universe assistant. |
 | `persona` | A role for the conversation: line editor, story editor, continuity checker, brainstorming partner, character coach or worldbuilder. In Claude Code: `/literary-universe:persona brainstorm`. |
 
-Outside a local project, the two feedback skills and `persona` load the in-app assistant's instructions
-and context from the server (`load-writing-skill`, `load-universe-skill`,
-`load-persona`), so they follow its changes without a plugin update. The others show you each change and wait
-for your approval before saving it.
+Outside a local project, both feedback skills use the in-app assistant
+by default (`load-writing-skill` and `load-universe-skill`). In a project
+folder, ask for a hosted review to use those tools. Wherever you work,
+`persona` loads its instructions with `load-persona`. Skills that save
+changes show you what will change and wait for approval.
 
 Install in Claude Code:
 
@@ -379,7 +381,7 @@ a project folder use local text by default. Ask for hosted feedback to
 check the drafts saved on LU. A hosted check leaves local edits out.
 
 For AI-written text, the skills use the disclosure fields available for
-each type of content. The entry translation tool has no model field.
+each type of content. Entry and universe translation tools have no model field.
 
 ## Legacy `lu pull` folders
 

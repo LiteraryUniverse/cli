@@ -32,14 +32,16 @@ pass its `language` when reading, translating and releasing. Use the
 reviewed edition’s `version` as `expectedVersion`.
 On `VERSION_CONFLICT`, reread, show the changes and ask again. Pass your
 exact model ID as `aiModel` for text you write or rewrite. Omit it for
-the writer’s own words. `translate-encyclopedia-entry` has no `aiModel` field.
-Tell the writer before saving AI-written translations.
+the writer’s own words.
+
+Entry and universe translations have no `aiModel` field, even through
+local sync. Explain this before saving AI-written translations and get
+approval.
 
 **Local folders** — In a `lu init universe` project, edit the notes under
 `Encyclopedia/<category>/`. Start with the summary, then use a
-`## Field` section per text field. Set
-`ai_model` in the frontmatter when you write text. Follow `AGENTS.md`
-for `lu sync`.
+`## Field` section per text field. Set `ai_model` when you write original
+entry text. Follow `AGENTS.md` for `lu sync`.
 
 ## Publish or delete
 

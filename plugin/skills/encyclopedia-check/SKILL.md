@@ -5,11 +5,14 @@ description: Check an LU encyclopedia entry against the chapters for gaps and co
 
 # Encyclopedia check
 
-Never sync or edit during review. In a `lu init` folder, use the local
-review in `.claude/skills/encyclopedia-check/SKILL.md`. If missing, compare
-supplied text or ask for missing passages. Stop there unless the writer
-requests a hosted check. Then identify any local edits it omits and use
-the folder’s hosted instructions for its deployment.
+Never sync or edit during review.
+
+- **Outside a `lu init` folder**, go straight to **Hosted check**.
+- **In a project folder**, use the local review in
+  `.claude/skills/encyclopedia-check/SKILL.md`. If that file is missing,
+  use local or supplied text only. Stop after the local review.
+  If the writer requests a hosted review instead, explain which edits
+  it omits and use the folder’s LU deployment.
 
 ## Hosted check
 
