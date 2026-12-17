@@ -1,37 +1,38 @@
 ---
 name: world-rules
-description: Stress-tests one world rule (magic, technology, law, custom) for prerequisites, cost, limits, exceptions and consequences, citing established canon separately from speculation.
+description: Test a rule of magic, technology, law or custom. Explore who can use it, what it costs and how it shapes the world.
 ---
 
 # World rules
 
-Examine one rule the author names. Explore its consequences before they commit to it.
+Use the writer’s own words for the rule. Note what they want it to achieve.
 
-## Gather
+## Gather evidence
 
-For a local review, run `lu status`, read only local or supplied material, skip sync and report unavailable sources. Use the hosted sources below only on request.
+Run `lu status` and skip sync. Read every use of the rule in local
+chapters, `Encyclopedia/` and supplied material. Say what you couldn’t check.
 
-- Read the rule as the author states it, and every established use of it: encyclopedia entries (the notes under `Encyclopedia/` in a universe folder, or `get-encyclopedia-entry` through the MCP server) and the chapters where it appears.
-- Note the author's stated intent for the rule, if given. The universe notes (`lu universe notes <universe-id>`; the id is `lu_id` in `Universe.md`) hold the foundation, society and conflicts the author planned.
+Only on request, use `get-encyclopedia-entry` through MCP or
+`lu universe notes <universe-id>` for the writer’s plans for society and
+conflicts. Find `lu_id` in `Universe.md`.
 
-## Examine
+## Test the rule
 
-Answer each question from canon first, then from inference:
-
-- Prerequisites: who or what can use it, and what it takes to qualify.
-- Cost: what it consumes, and who pays.
-- Limits: range, duration, scale, frequency. What it cannot do.
-- Exceptions: when it fails, who is immune, what overrides it.
-- Consequences: what institutions, trade, war, families and daily life would look like if the rule held. Who would exploit it, and how.
+- Who can use it? What do they need first?
+- What does it consume? Who pays?
+- What are its limits on range, frequency, duration and scale?
+- When does it fail? Who is immune? What overrides it?
+- Who could exploit it? How would it change daily life, families,
+  institutions, trade or war?
 
 ## Report
 
-- Two sections: "Established" (quote the entry or passage for every claim) and "Implications" (your reasoning, labelled as speculation).
-- Where the manuscript and the encyclopedia differ, report both; the continuity-check skill owns the contradiction.
-- End with the open questions the author must decide, not with decisions.
+1. **Established** — Quote a passage or entry for each fact. If sources
+   disagree, show both and use `continuity-check` to examine the conflict.
+2. **Implications** — Label speculation and explain your reasoning. End
+   with the questions the writer still needs to decide.
 
-## Never
-
-- Present an inference as canon.
-- Write encyclopedia text or add rules the author has not chosen. When the author does ask you to write an entry, set `ai_model: <your exact model id>` in its frontmatter (or pass `--ai-model` / `aiModel`).
-- Rewrite scenes to fit the rule.
+Leave scenes and entries untouched during review. If the writer later
+requests an entry, include only rules they chose. Set
+`ai_model: <your exact model id>` in its frontmatter or pass
+`--ai-model` / `aiModel` when saving.

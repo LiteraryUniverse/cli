@@ -1,89 +1,77 @@
 ---
 name: setup-project
-description: Set up a Literary Universe writing project. Connect the account, choose or create the story or universe, and in Claude Code make a local folder that syncs with it. Use when the author wants to start working on a story, comic or universe with Claude.
+description: Connect Claude to Literary Universe, choose or create a story, comic or universe, and set up an optional local writing folder.
 ---
 
 # Set up a writing project
 
-A project is one story, comic or universe on Literary Universe, optionally
-mirrored in a local folder. Setup is done when the author has confirmed the
-work and holds the project brief.
-
-1. **Connect.** Call `get-identity`. On a sign-in error, ask the author to
-   connect the `literary-universe` server (`/mcp` in Claude Code, the
-   connector settings elsewhere) and continue once it answers. Passwords and
-   keys stay out of the chat.
-2. **Choose the work.** `list-stories`, `list-comics` and `list-universes`
-   show what the account can write. Confirm an existing work by title. For a
-   new story follow "New story" in the `manuscript` skill; for a new
-   universe, "New universe" in the `encyclopedia-edit` skill; for a new
-   comic, the `comics` skill.
-3. **Choose where the text lives.** Without a shell (claude.ai, Cowork), the
-   drafts on Literary Universe are the working copy: read with
-   `get-chapter-draft`, save with `save-chapter-draft`. With a shell (Claude
-   Code), offer the local folder below.
-4. **Hand over the project brief:** title, story or universe ID, manuscript
-   language, the workshop link
-   (`https://literaryuniverse.com/workshop/story/<story-id>` for a story),
-   and the author's standing wishes (voice, what to leave alone). In a local
-   folder, append it to `CLAUDE.md`. Elsewhere, give it as text the author
-   can save as their Claude Project's instructions, so later chats start
-   from it.
+1. **Connect.** Call `get-identity`. If sign-in fails, ask the writer to
+   connect `literary-universe` through `/mcp` in Claude Code or connector
+   settings elsewhere. Wait for a successful response. Keep passwords
+   and keys out of chat.
+2. **Choose the work.** Use `list-stories`, `list-comics` or `list-universes`
+   and confirm the title. For a new work, use **New story** in `manuscript`,
+   **New universe** in `encyclopedia-edit` or the `comics` skill.
+3. **Choose where to write.** Without a shell, work on LU chapter drafts using
+   `get-chapter-draft` and `save-chapter-draft`. With a shell, offer a
+   local folder for a story or universe.
+4. **Give the writer a brief.** Include the title, ID, manuscript language,
+   workshop link and standing preferences such as voice and what to leave
+   alone. For stories, link to `https://literaryuniverse.com/workshop/story/<story-id>`.
+   Append the brief to `CLAUDE.md` in a local project. Otherwise give
+   the writer text they can save as Claude Project instructions.
 
 ## Local folder
 
+Get the writer’s consent before installing the CLI, signing in or
+setting up a folder. Use Node 26 or later.
+`lu login` opens a browser and signs in separately from Claude.
+
 ```sh
-npm install --global @literary-universe/cli   # Node 26 or later
-lu login                                      # opens the browser
+npm install --global @literary-universe/cli
+lu login
+```
+
+Choose one command for an existing work. Add `--language` to sync one
+language. An existing Obsidian vault works too. Setup adds missing files
+and leaves unrelated notes alone.
+
+```sh
 lu init story STORY_ID --directory ./my-story
 lu init universe UNIVERSE_ID --directory ./my-universe
 ```
 
-Run these with the author's consent. `lu login` is its own sign-in, separate
-from Claude's connection. Use `lu init story` for one story and
-`lu init universe` for a whole universe: its details, every story with its
-chapters and translations, the encyclopedia, series and comics. `lu init`
-takes an existing work, so create a new one first (step 2). It also works in
-a folder that already has files, such as an Obsidian vault: it leaves other
-notes alone and writes only the files that are missing. Add `--language`
-to sync only one language's editions.
+- A story has `Story.md`, chapter notes like `01 Title.md` and translations
+  like `01 Title.cs.md`.
+- A universe has `Universe.md`, `Series.md`, all stories under
+  `Stories/<title>/`, `Encyclopedia/<category>/<name>.md` and `Comics/<title>.md`.
 
-For an existing notes folder, `lu skills diff` previews guidance changes
-offline. With the author's approval, `lu skills update --yes` installs
-missing and outdated stock guidance and leaves customized files alone.
-Reinitializing syncs pending drafts. For local feedback, skip sync and
-follow the folder's review instructions, including the revision impact
-pass for comparing versions. Use the folder's session handoff skill to
-resume from local history or leave a short entry after editing. A recap
-alone never edits the folder.
+## Work in the folder
 
-The folder holds Markdown notes, the same format the Obsidian plugin uses:
+Open Claude in the project folder. The folder’s `lu mcp` server adds local tools for
+covers and comic pages. Follow `AGENTS.md` and edit the notes directly.
 
-- Story folder: `Story.md` and one note per chapter, `01 Title.md`, with
-  translations as `01 Title.cs.md`.
-- Universe folder: `Universe.md`, `Series.md`, `Stories/<title>/` with a
-  story folder for each story, `Encyclopedia/<category>/<name>.md` and
-  `Comics/<title>.md`.
+- **Review** — Skip sync and leave files untouched. Use the local
+  continuity skill’s revision impact steps to compare versions.
+- **Resume** — Use the folder’s session handoff skill. A recap is read-only.
+  After editing, keep handoffs local and free of frontmatter.
+- **Edit** — Run `lu status` first. Keep held drafts local. Get permission
+  to check unconfirmed saves with LU before editing or syncing again. When you
+  write text, put your exact model ID in the synced note’s `ai_model`
+  frontmatter field. Show the full list and get approval before sending.
+- **Update guidance** — Preview offline with `lu skills diff`. After
+  approval, run `lu skills update --yes` and check `updated`. Custom
+  files stay untouched. Rerunning `lu init` can send pending drafts.
 
-Then the author opens Claude in the folder. Follow its `AGENTS.md` for
-edits. Run `lu status` first. Respect held drafts and reconcile unconfirmed
-saves. Before sending edits, show the full list and get approval. Set
-`ai_model` to the exact model ID in a synced note's frontmatter when
-Claude writes its text. Keep local handoffs free of frontmatter.
+## Planning notes
 
-The folder starts a second `literary-universe` server (`lu mcp`) with
-local file tools for covers and comic pages. Change draft text through
-the folder's notes so the local copy stays current.
+LU stores story goals and universe plans online. Read them as Markdown
+in JSON with `lu story notes <story-id>` or `lu universe notes <universe-id>`.
+For requested changes, `lu story notes update` and `lu universe notes update`
+change only supplied fields, using options like `--concept` or `--file notes.json`.
 
-The planning notes that state the author's intent are not in the folder: a
-story's overview notes (concept, settings, theme, impact, outcome, audience,
-pitch) and a universe's notes (overview, foundation, society, conflicts, key
-locations, story hooks). `lu story notes <story-id>` and
-`lu universe notes <universe-id>` print them as Markdown in JSON, and
-`lu story notes update` and `lu universe notes update` change the ones given,
-as options such as `--concept` or from `--file notes.json`.
+## Older projects
 
-A folder made by an older `lu init` or by `lu pull` (with a `chapters/`
-folder) keeps working with `lu refresh`, `lu status` and `lu push`. Running
-`lu init story` for the same story there switches it to the notes format once
-everything is pushed.
+Folders from older `lu init` or `lu pull` versions with a `chapters/`
+directory still support `lu refresh`, `lu status` and `lu push`. Once
+everything is pushed, `lu init story` for the same story switches to notes.
