@@ -8,11 +8,12 @@ description: Use LU’s in-app Assistant to proofread or review a story or chapt
 Never sync or edit during review.
 
 - **Outside a `lu init` folder**, go straight to **Hosted feedback**.
-- **In a project folder**, use the local review in
-  `.claude/skills/writing-feedback/SKILL.md`. If that file is missing,
-  use local or supplied text only. Stop after the local review.
-  If the writer requests a hosted review instead, explain which edits
-  it omits and use the folder’s LU deployment.
+- **In a project folder**, follow `.claude/skills/writing-feedback/SKILL.md`.
+  Even if the file is missing, stay local unless the writer requests
+  a hosted review. For that review, explain which local edits it omits.
+  Check the `literary-universe` server’s `--url` in `.mcp.json` against
+  `baseUrl` in `.lu/vault.json`. Pass that URL to the CLI with `--url`.
+  Use hosted tools only if they connect to the same deployment.
 
 ## Hosted feedback
 

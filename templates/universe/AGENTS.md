@@ -220,13 +220,13 @@ intent.
 For text you write or rewrite in chapters (including translations),
 stories and original universe or entry notes, set
 `ai_model: <your exact model id>` in frontmatter before `lu sync`.
-Never remove an existing disclosure. For direct writes, pass `--ai-model`
+Never delete a disclosure yourself. For direct writes, pass `--ai-model`
 or `aiModel` where supported. For `lu entry image`, name the image model.
 
-Entry and universe translations have no model field in the save request.
-Sync can discard a local `ai_model` on these translations. Tell the writer
-before saving AI-written translations and get their approval. Never claim
-LU recorded the model for them.
+LU cannot save a model ID for entry or universe translations. Even if
+you leave `ai_model` intact, `lu sync` can remove it from those notes.
+Explain this limit and get the writer’s approval before saving AI-written
+translations. Never claim LU recorded the model for them.
 
 ## Rules
 
