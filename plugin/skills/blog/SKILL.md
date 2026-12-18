@@ -17,9 +17,9 @@ edits to published pages, posts and translations.
 
 Hosted tools work in Claude Code, claude.ai and Cowork.
 
-1. Use `list-blogs` for personal, organization and delegated blogs.
-   Offer only those with `canPost`. Ask which if several qualify.
-   Universe and group blogs work by ID even though they aren’t listed.
+1. Use `list-blogs` for personal, organization, universe and delegated
+   blogs. Offer only those with `canPost`. Ask which if several qualify.
+   Group blogs work by ID even though they aren’t listed.
 2. Use `list-blog-posts` to check titles, languages, translations and
    publication dates. Set `after` to the last ID for the next page.
    `get-blog-post` returns the Markdown and `version`.
@@ -104,13 +104,18 @@ new page or menu takes `null`.
 | --- | --- |
 | savePage | `page: {title, slug, content?, language?}` and `pageId` for edits |
 | translatePage | `pageId`, `language`, `page: {title, slug, content?}` |
-| publishPage | `pageId`, `published: true` |
+| publishPage | `pageId`, `published` (`false` unpublishes) |
 | saveMenu | `location` (top, left or right), `items`, `settings?` |
 | translateMenu | `location`, `language`, `entries` keyed by item and child IDs |
 
-`publishPage` makes the page public. Get explicit approval for that page
-in this conversation. Use the web editor to delete or unpublish pages
-and to manage system pages or the homepage.
+`publishPage` makes the page public, and `published: false` takes it
+down. Get explicit approval for that page in this conversation. The home
+section cannot be unpublished.
+
+System pages (About, News, Fan fiction and the other seeded sections)
+take `savePage` with their `pageId` for the title and the intro
+`content`. An empty title restores the default name; the slug is ignored.
+Use the web editor to delete pages or change the homepage.
 
 Run `lu blog mutate BLOG_ID --file mutation.json`. If the response is
 lost, retry only with the unchanged file. Read back the result and

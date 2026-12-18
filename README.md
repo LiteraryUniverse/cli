@@ -341,7 +341,7 @@ the CLI nor a local folder. It connects Claude to the hosted MCP server at
 | `manuscript` | Create a story, bring text in as chapter drafts, save revisions, reorder chapters, publish. |
 | `encyclopedia-edit` | Create universes; add, change, translate and release encyclopedia entries; universe translations and series. |
 | `comics` | Comics, manga and webtoons: chapters, page order, alt text, lettering. |
-| `blog` | Blog posts on personal and organization blogs: write, translate, publish. Pages and menus through the `lu` CLI in Claude Code. |
+| `blog` | Blog posts on personal, organization and universe blogs: write, translate, publish. Pages and menus through the `lu` CLI in Claude Code. |
 | `writing-feedback` | Proofreading, tone, consistency, developmental, dialogue and worldbuilding feedback. |
 | `encyclopedia-check` | Compare an entry with your chapters. Only the hosted check requires a plan with the universe assistant. |
 | `persona` | A role for the conversation: line editor, story editor, continuity checker, brainstorming partner, character coach or worldbuilder. In Claude Code: `/literary-universe:persona brainstorm`. |
@@ -740,10 +740,16 @@ text and sound effects, and `items` positioned in fractions of the page:
 `blog:read` lists the blogs you may post to or manage and reads their posts,
 drafts included; `blog:write` saves them as you, under the same rules as the web
 editor. That covers your own blog, organization blogs where you hold the blog
-post permission, and blogs delegated to you. Reading posts needs the same
-permission as writing them: blog management alone covers pages and menus. Organization keys can read their
-own organization blog's posts but not write them, since a post is signed by a
-person.
+post permission, the blogs of universes you edit, and blogs delegated to you.
+Reading posts needs the same
+permission as writing them: blog management alone covers pages and menus.
+
+An organization key reads and writes the posts of its organization's own blog
+and of the blogs of the universes the organization owns, as the organization.
+A post it creates is signed by the organization: readers see the organization
+as the byline, linked to its page, and the post keeps that byline when anyone
+edits it. The post is held by the universe's owner (or the organization's owner
+on its own blog), who hears about its comments.
 
 ```sh
 lu blogs
@@ -822,7 +828,7 @@ Supported actions are:
 | --- | --- |
 | `savePage` | `page: {title, slug, content?, language?}`; `pageId` for edits |
 | `translatePage` | `pageId`, `language`, `page: {title, slug, content?}` |
-| `publishPage` | `pageId`, `published: true` |
+| `publishPage` | `pageId`, `published` (`false` unpublishes; the home section stays published) |
 | `saveMenu` | `location`, `items`, optional `settings` |
 | `translateMenu` | `location`, `language`, `entries` keyed by item/child IDs |
 
@@ -839,6 +845,8 @@ links must target published content in the same blog. Empty `items` clears a men
 Use the existing `lu image policy`, `prepare` and `upload` commands for `blog-image`
 and `blog-logo` assets; use the returned file ID as the image handle.
 
-Menus and edits to published pages are live immediately. System pages, deletion,
-unpublishing and homepage changes remain web-editor actions. Mutation plans go to
+Menus and edits to published pages are live immediately. System pages (About,
+News and the other seeded sections) take `savePage` with their `pageId` for the
+title and intro; their slug is ignored. Deletion and homepage changes remain
+web-editor actions. Mutation plans go to
 stderr and results go to stdout; the plan omits the file's page/menu content.
