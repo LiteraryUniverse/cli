@@ -1,33 +1,38 @@
 ---
 name: comics
-description: Create and manage Literary Universe comics, manga and webtoons, covering the comic, its chapters, page order, alt text, lettering layers and publication. Use when the author works on a comic rather than a prose story.
+description: Create or manage LU comics, manga and webtoons, including chapters, pages, alt text, lettering and publication.
 ---
 
 # Comics
 
-Run the `manuscript` skill's loop: read, show the change, act on approval,
-read back.
+Follow `manuscript` for each change. Read the current state, show the
+exact change, wait for approval and verify the result.
 
-- **Create:** `create-comic` takes a title, description, `format` (`manga`
-  reads right to left, `webtoon` scrolls vertically, `comic` reads left to
-  right) and the author's own choice of license and AI disclosure. Each call
-  creates another comic, so check `list-comics` after an uncertain response.
-  `create-comic-chapter` appends a draft chapter.
-- **Pages:** page images upload from local files. `upload-comic-pages` and
-  `replace-comic-page-image` therefore exist only in a local folder's
-  `lu mcp` server, next to `lu comic upload CHAPTER_ID --directory ./pages`.
-  Without a shell, the author uploads pages in the workshop on the website,
-  and you order them (`reorder-comic-pages`), describe them
-  (`update-comic-page` sets the alt text: what the page shows) and letter
-  them.
-- **Lettering:** `list-comic-pages` returns each page with its layers.
-  `create-comic-layer` adds `text` (speech and captions) or `sfx` items in
-  one language, positioned in fractions of the page. `update-comic-layer`
-  replaces every item of a layer, so send them all, each with its id.
-- **Publishing:** `publish-comic-chapter` with `confirm: true`, on the
-  author's explicit go-ahead for that chapter. Publishing a live chapter
-  again releases later page edits; the first chapter also publishes the
-  comic.
+## Create
 
-`remove-comic-chapter`, `remove-comic-page` and `remove-comic-layer` delete
-for good. Name what goes with them when you ask.
+`create-comic` needs a title, description, `format` and the writer’s
+choice of license and AI disclosure. Use `manga` for right to left,
+`comic` for left to right or `webtoon` for vertical scrolling.
+Each call creates a comic. If the result is unclear, check `list-comics`
+before retrying. Append a draft with `create-comic-chapter`.
+
+## Pages and lettering
+
+- Upload with `lu comic upload CHAPTER_ID --directory ./pages`.
+  Only a local `lu mcp` server offers `upload-comic-pages` and
+  `replace-comic-page-image`. Without a shell, the writer uploads
+  in the web workshop.
+- Use `reorder-comic-pages` for order and `update-comic-page` for
+  alt text describing the page.
+- Read layers with `list-comic-pages`. Use `create-comic-layer` for
+  `text` or `sfx` in one language. Position items in fractions of the
+  page. `update-comic-layer` replaces all items. Send each item and ID.
+
+## Publish or delete
+
+Get explicit approval for that chapter before `publish-comic-chapter`
+with `confirm: true`. The first chapter publishes the comic. Republish
+to release later page edits.
+
+`remove-comic-chapter`, `remove-comic-page` and `remove-comic-layer`
+are permanent. Name everything each would delete before asking for approval.

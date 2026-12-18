@@ -6,6 +6,7 @@ import {
 	mkdtempSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from 'node:fs'
 import { createServer } from 'node:http'
@@ -246,8 +247,10 @@ test('lu init story syncs into an existing folder and writes the agent workspace
 	])
 	assert.deepEqual(report.written.sort(), [
 		'.claude/settings.json',
+		'.claude/skills/chapter-draft/SKILL.md',
 		'.claude/skills/continuity-check/SKILL.md',
 		'.claude/skills/encyclopedia-check/SKILL.md',
+		'.claude/skills/session-handoff/SKILL.md',
 		'.claude/skills/story-review/SKILL.md',
 		'.claude/skills/world-rules/SKILL.md',
 		'.claude/skills/writing-feedback/SKILL.md',
@@ -517,5 +520,359 @@ test('lu init binds agent configs to --url without an inherited deployment', {
 		const wrong = await command([...command_, '--url', `${baseUrl}/other`], env)
 		assert.equal(wrong.code, 1)
 		assert.equal(JSON.parse(wrong.stderr).code, 'DEPLOYMENT_MISMATCH')
+	}
+})
+
+const installed = (name) => `.claude/skills/${name}/SKILL.md`
+const released = (name) =>
+	readFileSync(
+		new URL(`./fixtures/skills-v0.7/${name}.md`, import.meta.url),
+		'utf8',
+	)
+const skills = async (project, action, ...options) => {
+	const result = await project.run([
+		'skills',
+		action,
+		'--directory',
+		project.folder,
+		...options,
+	])
+	assert.equal(result.code, 0, result.stderr)
+	return JSON.parse(result.stdout)
+}
+
+test('skills diff previews a 0.7 project and update only touches released or missing guidance offline', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { read, write, requests, baseUrl } = project
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 'story' },
+		}),
+	)
+	const oldGuide = released('story')
+		.replaceAll('{{title}}', 'Léa & $1')
+		.replaceAll('{{id}}', 'story')
+	write('AGENTS.md', oldGuide)
+	const continuity = installed('continuity-check')
+	const oldSkill = released('continuity-check').replaceAll('\n', '\r\n')
+	write(continuity, oldSkill)
+	const keep = {
+		[installed('story-review')]: 'My private style guide.',
+		[installed('custom')]: 'My skill',
+		'CLAUDE.md': 'Project brief',
+		'RULES.md': 'My rules',
+		'HISTORY.md': 'Still open',
+		'01 Dawn.md': '---\nlu_kind: chapter\ntitle: Dawn\n---\nUnsent.',
+		'Story.md': '---\nlu_kind: story\nlu_id: story\ncover: art.png\n---\n',
+		'art.png': 'Changed cover',
+	}
+	for (const [path, text] of Object.entries(keep)) write(path, text)
+	const { changes } = await skills(project, 'diff')
+	const byPath = Object.fromEntries(changes.map((item) => [item.path, item]))
+	assert.equal(byPath['AGENTS.md'].status, 'outdated')
+	assert.equal(byPath[continuity].status, 'outdated')
+	assert.match(byPath[continuity].patch, /\+## Revision impact/)
+	assert.equal(byPath[installed('story-review')].status, 'customized')
+	assert.equal(byPath[installed('chapter-draft')].status, 'missing')
+	assert.equal(byPath[installed('session-handoff')].status, 'missing')
+	assert.ok(!byPath[installed('custom')])
+	const preview = await skills(project, 'update')
+	assert.deepEqual(preview.updated, [])
+	assert.equal(read('AGENTS.md'), oldGuide)
+	assert.equal(read(continuity), oldSkill)
+	assert.ok(!existsSync(join(project.folder, installed('chapter-draft'))))
+	const result = await skills(project, 'update', '--yes')
+	assert.ok(!JSON.stringify(result).includes('My private style guide.'))
+	assert.deepEqual(
+		result.updated,
+		changes
+			.filter((item) => item.status !== 'customized')
+			.map((item) => item.path),
+	)
+	assert.match(read('AGENTS.md'), /^# Léa & \$1\n/)
+	assert.match(read('AGENTS.md'), /lu story notes story/)
+	assert.match(read('AGENTS.md'), /Review without saving/)
+	assert.match(read('AGENTS.md'), /session-handoff/)
+	assert.match(read(installed('chapter-draft')), /session-handoff/)
+	assert.match(read(continuity), /## Revision impact\r\n/)
+	assert.match(read(installed('writing-feedback')), /Local review \(default\)/)
+	for (const [path, text] of Object.entries(keep))
+		assert.equal(read(path), text)
+	assert.deepEqual((await skills(project, 'update', '--yes')).updated, [])
+	assert.equal(requests.length, 0)
+})
+
+test('skills preserve a customized universe guide and repair a missing skill without syncing', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { folder, read, write, run, requests } = project
+	const first = await run([
+		'init',
+		'universe',
+		'universe',
+		'--directory',
+		folder,
+	])
+	assert.equal(first.code, 0, first.stderr)
+	const count = requests.length
+	assert.deepEqual((await skills(project, 'diff')).changes, [])
+	const custom = `${read('AGENTS.md')}\nAlways ask me first.\n`
+	write('AGENTS.md', custom)
+	const chapter = 'Stories/The Long Night/01 First Light.md'
+	const edited = read(chapter).replace('Dawn.', 'Changed.')
+	write(chapter, edited)
+	const path = installed('continuity-check')
+	rmSync(join(folder, path))
+	assert.deepEqual((await skills(project, 'update', '--yes')).updated, [path])
+	assert.equal(read(chapter), edited)
+	assert.equal(read('AGENTS.md'), custom)
+	assert.match(read(path), /Revision impact/)
+	assert.equal(requests.length, count)
+})
+
+test('skills refuse a non-vault, unknown action and linked skill directories before writing', {
+	timeout: 30000,
+}, async (t) => {
+	const { folder, run, write, baseUrl } = await fixture(t)
+	const cmd = (action) =>
+		run(['skills', action, '--yes', '--directory', folder])
+	assert.equal(lastError(await cmd('update')).code, 'NOT_A_VAULT')
+	assert.equal(lastError(await cmd('install')).code, 'BAD_USER_INPUT')
+	assert.equal(lastError(await cmd('diff')).code, 'BAD_USER_INPUT')
+	const scoped = await run([
+		'skills',
+		'update',
+		'--yes',
+		'--skill',
+		'story-review',
+		'--directory',
+		folder,
+	])
+	assert.equal(lastError(scoped).code, 'BAD_USER_INPUT')
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'universe', universeId: 'u' },
+		}),
+	)
+	const elsewhere = join(folder, 'elsewhere')
+	mkdirSync(elsewhere)
+	symlinkSync(elsewhere, join(folder, '.claude'), 'junction')
+	assert.equal(lastError(await cmd('update')).code, 'UNSAFE_SKILL_PATH')
+	assert.ok(!existsSync(join(folder, 'AGENTS.md')))
+	assert.ok(!existsSync(join(elsewhere, 'skills')))
+})
+
+test('updates recheck the file after the preview', async (t) => {
+	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { folder, write, read, baseUrl } = await fixture(t)
+	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
+	write(
+		'AGENTS.md',
+		released('story').replaceAll('{{title}}', 'Léa').replaceAll('{{id}}', 's'),
+	)
+	const changes = await skillChanges(folder, config)
+	assert.equal(changes[0].status, 'outdated')
+	write('AGENTS.md', 'New work')
+	assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+	assert.equal(read('AGENTS.md'), 'New work')
+})
+
+test('a session handoff survives a new session and stays out of sync in both layouts', {
+	timeout: 30000,
+}, async (t) => {
+	for (const kind of ['story', 'universe']) {
+		const { folder, write, read, requests, run } = await fixture(t)
+		const command = async (...args) => {
+			const result = await run([...args, '--directory', folder])
+			assert.equal(result.code, 0, result.stderr)
+			return JSON.parse(result.stdout)
+		}
+		await command('init', kind, kind)
+		assert.match(read('AGENTS.md'), /session-handoff/)
+		assert.match(read(installed('session-handoff')), /## Resume \(read only\)/)
+		assert.ok(!existsSync(join(folder, 'HISTORY.md')))
+		const history =
+			'Older notes.\n\n2026-12-17 · The Long Night (story) · en · First Light (chapter)\nIvo paused. Check the warning. Held locally.\n'
+		const rules = 'The Long Night · Ivo · en — keep the pauses.\n'
+		write('HISTORY.md', history)
+		write('RULES.md', rules)
+		const chapter =
+			kind === 'story'
+				? '01 First Light.md'
+				: 'Stories/The Long Night/01 First Light.md'
+		write(chapter, read(chapter).replace('Dawn.', 'Ivo paused.'))
+		requests.length = 0
+		assert.deepEqual(await command('status'), [
+			{ path: chapter, kind: 'chapter', state: 'edited' },
+		])
+		assert.deepEqual((await command('skills', 'update', '--yes')).updated, [])
+		assert.equal(requests.length, 0)
+		assert.deepEqual((await command('sync')).pushed, [chapter])
+		assert.equal(JSON.stringify(requests).includes('Check the warning'), false)
+		assert.equal(JSON.stringify(requests).includes('keep the pauses'), false)
+		assert.equal(read('HISTORY.md'), history)
+		assert.equal(read('RULES.md'), rules)
+	}
+})
+
+test('generated guides keep multiline metadata out of instructions and reject unsafe IDs', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { folder, write, read, run, state, baseUrl } = project
+	state.story.title = 'Book\n## Injected heading'
+	const first = await run(['init', 'story', 'story', '--directory', folder])
+	assert.equal(first.code, 0, first.stderr)
+	assert.match(read('AGENTS.md'), /^# story\n/)
+	assert.doesNotMatch(read('AGENTS.md'), /Injected heading/)
+	rmSync(join(folder, 'AGENTS.md'))
+	await skills(project, 'update', '--yes')
+	assert.doesNotMatch(read('AGENTS.md'), /Injected heading/)
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 'story; command' },
+		}),
+	)
+	const result = await run(['skills', 'update', '--yes', '--directory', folder])
+	assert.equal(lastError(result).code, 'INVALID_PROJECT')
+})
+
+test('an edit late in the preview prevents earlier files from being installed', async (t) => {
+	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { folder, write, read, baseUrl } = await fixture(t)
+	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
+	write('Story.md', '# A book')
+	const changes = await skillChanges(folder, config)
+	const path = changes.at(-1).path
+	write(path, 'Local changes')
+	assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+	assert.equal(read(path), 'Local changes')
+	assert.equal(existsSync(join(folder, 'AGENTS.md')), false)
+})
+
+test('after migration the legacy 0.4 story guide and continuity skill are recognized', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { write, read, requests, baseUrl } = project
+	const legacy = (name) =>
+		readFileSync(
+			new URL(`./fixtures/skills-v0.4/${name}.md`, import.meta.url),
+			'utf8',
+		)
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 'story' },
+		}),
+	)
+	write(
+		'AGENTS.md',
+		legacy('story')
+			.replaceAll('{{title}}', 'My story')
+			.replaceAll('{{id}}', 'story'),
+	)
+	write(installed('continuity-check'), legacy('continuity-check'))
+	const { updated } = await skills(project, 'update', '--yes')
+	assert.ok(updated.includes('AGENTS.md'))
+	assert.ok(updated.includes(installed('continuity-check')))
+	assert.match(read('AGENTS.md'), /session-handoff/)
+	assert.match(read(installed('continuity-check')), /Revision impact/)
+	assert.equal(requests.length, 0)
+})
+
+test('editing the guide during staging keeps the new work and removes the temporary file', async (t) => {
+	const { default: fs } = await import('node:fs')
+	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { folder, write, read, baseUrl } = await fixture(t)
+	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
+	write(
+		'AGENTS.md',
+		released('story').replaceAll('{{title}}', 'Léa').replaceAll('{{id}}', 's'),
+	)
+	const changes = await skillChanges(folder, config)
+	const save = fs.writeFileSync
+	try {
+		fs.writeFileSync = (path, ...args) => {
+			save(path, ...args)
+			if (String(path).startsWith(join(folder, 'AGENTS.md.')))
+				save(join(folder, 'AGENTS.md'), 'Concurrent edit')
+		}
+		assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+	} finally {
+		fs.writeFileSync = save
+	}
+	assert.equal(read('AGENTS.md'), 'Concurrent edit')
+	assert.deepEqual(fs.readdirSync(folder), ['AGENTS.md'])
+})
+
+test('upgrading a universe guide preserves the title and all universe ID references', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { read, write, baseUrl } = project
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'universe', universeId: 'u1' },
+		}),
+	)
+	write(
+		'AGENTS.md',
+		released('universe')
+			.replaceAll('{{title}}', 'Oceán')
+			.replaceAll('{{id}}', 'u1'),
+	)
+	const { updated } = await skills(project, 'update', '--yes')
+	assert.ok(updated.includes('AGENTS.md'))
+	const guide = read('AGENTS.md')
+	assert.match(guide, /^# Oceán\n/)
+	assert.match(guide, /lu story create --universe u1/)
+	assert.match(guide, /lu universe notes update u1/)
+	assert.deepEqual((await skills(project, 'diff')).changes, [])
+})
+
+test('missing guides use a matching local title or fall back to the ID without touching draft metadata', {
+	timeout: 30000,
+}, async (t) => {
+	const project = await fixture(t)
+	const { read, write, baseUrl, folder } = project
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 's1' },
+		}),
+	)
+	for (const [title, expected] of [
+		['"Book 1: Dawn"', 'Book 1: Dawn'],
+		['Book 1: Dawn', 's1'],
+		['"  "', 's1'],
+		['|-\n  Line 1\n  Line 2', 's1'],
+	]) {
+		const note = `---\nlu_kind: story\nlu_id: s1\ntitle: ${title}\n---\n`
+		write('Story.md', note)
+		await skills(project, 'update', '--yes')
+		assert.equal(read('AGENTS.md').split('\n')[0], `# ${expected}`)
+		assert.equal(read('Story.md'), note)
+		assert.deepEqual((await skills(project, 'diff')).changes, [])
+		rmSync(join(folder, 'AGENTS.md'))
 	}
 })

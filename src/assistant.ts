@@ -67,7 +67,7 @@ async function callAssistantTool(
 	return JSON.parse(text) as unknown
 }
 
-const WRITING_SKILLS = [
+export const WRITING_SKILLS = [
 	'proofreading',
 	'tone',
 	'consistency',
