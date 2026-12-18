@@ -66,7 +66,17 @@ test('lu assistant calls the hosted skill loaders and reports refusals', {
 	}
 
 	const writing = await command(
-		['assistant', 'writing', 'story', '--skill', 'proofreading', '--chapter', 'ch1'],
+		[
+			'assistant',
+			'writing',
+			'story',
+			'--skill',
+			'proofreading',
+			'--chapter',
+			'ch1',
+			'--language',
+			'cs',
+		],
 		env,
 	)
 	assert.equal(writing.code, 0, writing.stderr)
@@ -79,11 +89,24 @@ test('lu assistant calls the hosted skill loaders and reports refusals', {
 	assert.equal(requests[0].call.method, 'tools/call')
 	assert.deepEqual(requests[0].call.params, {
 		name: 'load-writing-skill',
-		arguments: { storyId: 'story', skill: 'proofreading', chapterId: 'ch1' },
+		arguments: {
+			storyId: 'story',
+			skill: 'proofreading',
+			chapterId: 'ch1',
+			language: 'cs',
+		},
 	})
 
 	const universe = await command(
-		['assistant', 'universe', 'world', '--entry', 'e1', '--chapter-offset', '24'],
+		[
+			'assistant',
+			'universe',
+			'world',
+			'--entry',
+			'e1',
+			'--chapter-offset',
+			'24',
+		],
 		env,
 	)
 	assert.equal(universe.code, 0, universe.stderr)

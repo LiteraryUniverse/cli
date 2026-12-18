@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+	cpSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,6 +17,9 @@ import sharp from 'sharp'
 import { runNpm } from './npm.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const { files, version } = JSON.parse(
+	readFileSync(join(root, 'package.json'), 'utf8'),
+)
 function installedCli(folder, args) {
 	return spawnSync(
 		process.execPath,
@@ -17,12 +27,26 @@ function installedCli(folder, args) {
 		{ encoding: 'utf8' },
 	)
 }
+function packCli(folder) {
+	// A child directory can resolve the project's dependencies while prepack
+	// builds its own dist without rewriting modules used by parallel tests.
+	const source = mkdtempSync(join(root, '.pack-'))
+	try {
+		for (const name of ['package.json', 'tsconfig.json', 'src', ...files]) {
+			if (name === 'dist') continue
+			cpSync(join(root, name), join(source, name), { recursive: true })
+		}
+		const pack = runNpm(['pack', '--pack-destination', folder], {
+			cwd: source,
+			encoding: 'utf8',
+		})
+		assert.equal(pack.status, 0, pack.stderr || pack.stdout)
+	} finally {
+		rmSync(source, { recursive: true, force: true })
+	}
+}
 function installPackage(folder) {
-	const pack = runNpm(['pack', '--pack-destination', folder], {
-		cwd: root,
-		encoding: 'utf8',
-	})
-	assert.equal(pack.status, 0, pack.stderr)
+	packCli(folder)
 	writeFileSync(
 		join(folder, 'package.json'),
 		'{"name":"cli-consumer","private":true,"type":"module"}',
@@ -34,16 +58,10 @@ function installPackage(folder) {
 	installArchive(folder, archive)
 }
 function installArchive(folder, archive) {
-	// The pinned Git SDK dependency needs its prepare script to build dist.
-	const installed = runNpm(
-		[
-			'install',
-			'--no-audit',
-			'--no-fund',
-			archive,
-		],
-		{ cwd: folder, encoding: 'utf8' },
-	)
+	const installed = runNpm(['install', '--no-audit', '--no-fund', archive], {
+		cwd: folder,
+		encoding: 'utf8',
+	})
 	assert.equal(installed.status, 0, installed.stderr)
 }
 function assertHelp(folder) {
@@ -112,7 +130,6 @@ async function assertCommonJs(folder, bytes) {
 	assert.equal((await sharp(result.bytes).metadata()).hasAlpha, true)
 }
 test('packed CLI installs and runs without a sibling SDK or Meteor application', {
-	// A cold Git SDK install builds both module formats on slower CI runners.
 	timeout: 300_000,
 }, async () => {
 	const folder = mkdtempSync(join(tmpdir(), 'lu CLI Ω & packed-'))
@@ -120,9 +137,6 @@ test('packed CLI installs and runs without a sibling SDK or Meteor application',
 		installPackage(folder)
 		assertHelp(folder)
 		assertInstalledBin(folder)
-		const { version } = JSON.parse(
-			readFileSync(join(root, 'package.json'), 'utf8'),
-		)
 		for (const flag of ['-v', '--version']) {
 			const result = installedCli(folder, [flag])
 			assert.equal(result.status, 0, result.stderr)
