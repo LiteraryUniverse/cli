@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
 	cpSync,
+	mkdirSync,
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
@@ -10,7 +11,7 @@ import {
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -71,27 +72,51 @@ function assertHelp(folder) {
 }
 function assertInstalledBin(folder) {
 	const windows = process.platform === 'win32'
-	const filename = windows ? 'lu.ps1' : 'lu'
-	const bin = join(folder, 'node_modules', '.bin', filename)
+	const shadow = join(folder, 'legacy')
+	mkdirSync(shadow)
+	writeFileSync(
+		join(shadow, windows ? 'lu.ps1' : 'lu'),
+		windows ? 'exit 71' : '#!/bin/sh\nexit 71\n',
+		{ mode: 0o755 },
+	)
+	const bin = join(folder, 'node_modules', '.bin')
 	// npm's .cmd shim leaves its directory assignment unquoted, breaking '&' paths.
-	const command = windows ? 'powershell.exe' : bin
-	const args = windows
-		? [
-				'-NoLogo',
-				'-NoProfile',
-				'-NonInteractive',
-				'-ExecutionPolicy',
-				'Bypass',
-				'-Command',
-				'& $env:LU_TEST_BIN --help; exit $LASTEXITCODE',
-			]
-		: ['--help']
-	const result = spawnSync(command, args, {
-		encoding: 'utf8',
-		env: { ...process.env, LU_TEST_BIN: bin },
-	})
+	const run = (name, args) =>
+		spawnSync(
+			windows ? 'powershell.exe' : name,
+			windows
+				? [
+						'-NoLogo',
+						'-NoProfile',
+						'-NonInteractive',
+						'-ExecutionPolicy',
+						'Bypass',
+						'-Command',
+						`& $env:LU_TEST_BIN ${args.join(' ')}; exit $LASTEXITCODE`,
+					]
+				: args,
+			{
+				cwd: folder,
+				encoding: 'utf8',
+				env: {
+					...process.env,
+					PATH: [shadow, bin, process.env.PATH].join(delimiter),
+					LU_TEST_BIN: `${name}.ps1`,
+					LU_TOKEN: 'lu_test_fixture',
+					LU_MCP_TOOLS: 'account',
+				},
+			},
+		)
+	const result = run(join(bin, 'lu'), ['--help'])
 	assert.equal(result.status, 0, result.stderr)
 	assert.match(result.stdout, /Literary Universe CLI/)
+	assert.equal(run('lu', ['--help']).status, 71)
+	const server = run('lu-workspace', ['mcp', '--url', 'https://example.test'])
+	assert.equal(server.status, 0, server.stderr || String(server.error))
+	assert.match(
+		server.stderr,
+		/"event":"mcp","deployment":"https:\/\/example.test"/,
+	)
 }
 const preparationArgs = (source, output) => [
 	'image',

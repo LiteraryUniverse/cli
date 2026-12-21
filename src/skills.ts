@@ -73,7 +73,7 @@ function originalGuide(text: string, kind: Kind, title: string, id: string) {
 
 // lstat every component, including dangling links and directory junctions.
 // The only destination names come from this package.
-function local(root: string, path: string) {
+export function local(root: string, path: string) {
 	const destination = join(root, path)
 	let target = root
 	for (const part of path.split('/')) {
@@ -185,14 +185,14 @@ export function preview(changes: Change[], patches: boolean) {
 	}))
 }
 
-export function applySkills(root: string, changes: Change[]) {
+export function applyChanges(root: string, changes: Change[]) {
 	const updated: string[] = []
 	const pending = changes.filter((change) => change.status !== 'customized')
 	function check({ path, before }: Change) {
 		if (local(root, path) !== before)
 			throw new LiteraryUniverseApiError(
 				'SKILL_CHANGED',
-				`${path} changed during review. Run lu skills diff again.`,
+				`${path} changed during review. Preview the changes again.`,
 			)
 	}
 	// Check the entire preview before writing, then each destination at commit.

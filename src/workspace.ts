@@ -28,7 +28,7 @@ import {
 	writeVaultConfig,
 } from '@literary-universe/sdk/vault'
 import { parse, stringify } from 'yaml'
-import { projectGuide, skillFiles } from './skills.js'
+import { applyChanges, local, projectGuide, skillFiles } from './skills.js'
 
 // lineWidth 0: long titles stay on one line, as Obsidian writes them.
 const yaml = {
@@ -256,6 +256,56 @@ async function bind(files: VaultFiles, input: InitInput) {
 	return { config, legacy }
 }
 
+// Both clients launch the same packaged CLI. A system lu can predate workspaces.
+const workspaceCommand = 'lu-workspace'
+function mcpFiles(baseUrl: string, command = workspaceCommand) {
+	const args = ['mcp', '--url', baseUrl]
+	const config = { mcpServers: { 'literary-universe': { command, args } } }
+	return {
+		'.mcp.json': `${JSON.stringify(config, null, 2)}\n`,
+		'.codex/config.toml': `[mcp_servers.literary-universe]\ncommand = ${JSON.stringify(command)}\nargs = ${JSON.stringify(args)}\n`,
+	}
+}
+
+/** Upgrade only exact copies of the old launchers for this vault, offline. */
+export async function upgradeMcp(root: string, apply: boolean) {
+	const vault = await readVaultConfig(folderFiles(root))
+	if (
+		typeof vault?.baseUrl !== 'string' ||
+		!vault.baseUrl ||
+		!['story', 'universe'].includes(vault.scope.kind)
+	)
+		throw new LiteraryUniverseApiError(
+			'NOT_A_VAULT',
+			'Choose a story or universe folder set up by lu init',
+		)
+	// init keeps a trailing slash in --url but strips it from the vault binding.
+	const urls = [vault.baseUrl, `${vault.baseUrl}/`]
+	const customized: string[] = []
+	const changes = []
+	for (const path of ['.mcp.json', '.codex/config.toml'] as const) {
+		const before = local(root, path)
+		if (before === undefined) continue
+		const text = before.replaceAll('\r\n', '\n')
+		if (urls.some((url) => mcpFiles(url)[path] === text)) continue
+		if (!urls.some((url) => mcpFiles(url, 'lu')[path] === text)) {
+			customized.push(path)
+			continue
+		}
+		changes.push({
+			path,
+			before,
+			after: before.replace('"lu"', JSON.stringify(workspaceCommand)),
+			status: 'outdated' as const,
+		})
+	}
+	return {
+		outdated: changes.map((change) => change.path),
+		customized,
+		updated: apply ? applyChanges(root, changes) : [],
+	}
+}
+
 export async function initWorkspace(
 	client: LiteraryUniverseClient,
 	input: InitInput,
@@ -283,21 +333,11 @@ export async function initWorkspace(
 		prepareImage,
 	})
 	const written: Written = []
-	const args = ['mcp', '--url', input.baseUrl]
-	const mcpConfig = {
-		mcpServers: { 'literary-universe': { command: 'lu', args } },
-	}
-	const codexConfig = `[mcp_servers.literary-universe]\ncommand = "lu"\nargs = ${JSON.stringify(args)}\n`
 	writeNew(root, 'AGENTS.md', agents, written)
 	writeNew(root, 'CLAUDE.md', '@AGENTS.md\n', written)
-	writeNew(
-		root,
-		'.mcp.json',
-		`${JSON.stringify(mcpConfig, null, 2)}\n`,
-		written,
-	)
+	for (const [file, text] of Object.entries(mcpFiles(input.baseUrl)))
+		writeNew(root, file, text, written)
 	approveMcpServer(root, written)
-	writeNew(root, '.codex/config.toml', codexConfig, written)
 	writeNew(root, '.gitignore', '.lu/lock\n', written)
 	for (const { path, text } of skillFiles()) writeNew(root, path, text, written)
 	if (legacy && !written.includes('AGENTS.md'))

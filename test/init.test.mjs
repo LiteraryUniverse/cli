@@ -283,7 +283,10 @@ test('lu init story syncs into an existing folder and writes the agent workspace
 	assert.equal(read('CLAUDE.md'), '@AGENTS.md\n')
 	assert.deepEqual(JSON.parse(read('.mcp.json')), {
 		mcpServers: {
-			'literary-universe': { command: 'lu', args: ['mcp', '--url', baseUrl] },
+			'literary-universe': {
+				command: 'lu-workspace',
+				args: ['mcp', '--url', baseUrl],
+			},
 		},
 	})
 	assert.deepEqual(JSON.parse(read('.claude/settings.json')), {
@@ -292,7 +295,7 @@ test('lu init story syncs into an existing folder and writes the agent workspace
 	})
 	assert.equal(
 		read('.codex/config.toml'),
-		`[mcp_servers.literary-universe]\ncommand = "lu"\nargs = ["mcp","--url",${JSON.stringify(baseUrl)}]\n`,
+		`[mcp_servers.literary-universe]\ncommand = "lu-workspace"\nargs = ["mcp","--url",${JSON.stringify(baseUrl)}]\n`,
 	)
 	assert.equal(read('.gitignore'), '.lu/lock\n')
 	assert.match(
@@ -326,6 +329,74 @@ test('lu init story syncs into an existing folder and writes the agent workspace
 	assert.equal(missing.code, 1)
 	assert.equal(lastError(missing).code, 'NOT_FOUND')
 	assert.ok(!existsSync(join(folder, 'x')))
+})
+
+test('mcp upgrade previews and replaces only stock launchers without syncing', {
+	timeout: 30000,
+}, async (t) => {
+	const { folder, read, write, run, baseUrl, requests, env } = await fixture(t)
+	const upgrade = (...flags) =>
+		run(['mcp', 'upgrade', '--directory', folder, ...flags])
+	assert.equal(lastError(await upgrade('--yes')).code, 'NOT_A_VAULT')
+	assert.equal(
+		lastError(await upgrade('--tools', 'stories', '--yes')).code,
+		'BAD_USER_INPUT',
+	)
+	const first = await run([
+		'init',
+		'universe',
+		'universe',
+		'--directory',
+		folder,
+		'--url',
+		`${baseUrl}/`,
+	])
+	assert.equal(first.code, 0, first.stderr)
+	const count = requests.length
+	env.LU_BASE_URL = 'https://other.invalid'
+	const files = ['.mcp.json', '.codex/config.toml']
+	const current = files.map(read)
+	assert.ok(current.every((text) => text.includes('"lu-workspace"')))
+	assert.match(read('AGENTS.md'), /lu-workspace/)
+	const old = current.map((text) =>
+		text.replace('"lu-workspace"', '"lu"').replaceAll('\n', '\r\n'),
+	)
+	for (const [i, file] of files.entries()) write(file, old[i])
+	const preview = await upgrade()
+	assert.equal(preview.code, 0, preview.stderr)
+	assert.deepEqual(JSON.parse(preview.stdout).outdated, files)
+	assert.deepEqual(files.map(read), old)
+	const applied = await upgrade('--yes')
+	assert.equal(applied.code, 0, applied.stderr)
+	assert.deepEqual(JSON.parse(applied.stdout).updated, files)
+	assert.deepEqual(
+		files.map(read),
+		current.map((text) => text.replaceAll('\n', '\r\n')),
+	)
+	assert.deepEqual(JSON.parse((await upgrade('--yes')).stdout).updated, [])
+
+	const custom = [
+		old[0].replace(baseUrl, 'https://other.invalid'),
+		`${old[1]}# private settings`,
+	]
+	for (const [i, file] of files.entries()) write(file, custom[i])
+	const skipped = await upgrade('--yes')
+	assert.deepEqual(JSON.parse(skipped.stdout).customized, files)
+	assert.ok(!skipped.stdout.includes('private settings'))
+	assert.deepEqual(files.map(read), custom)
+	rmSync(join(folder, files[0]))
+	assert.deepEqual(JSON.parse((await upgrade('--yes')).stdout).updated, [])
+	assert.ok(!existsSync(join(folder, files[0])))
+
+	// A linked Codex directory must stop the upgrade before either file changes.
+	write(files[0], old[0])
+	rmSync(join(folder, '.codex'), { recursive: true })
+	const external = join(folder, 'elsewhere')
+	mkdirSync(external)
+	symlinkSync(external, join(folder, '.codex'), 'junction')
+	assert.equal((await upgrade('--yes')).code, 1)
+	assert.equal(read(files[0]), old[0])
+	assert.equal(requests.length, count)
 })
 
 test('lu init needs the kind without a terminal and never contacts the server for it', async () => {
@@ -672,7 +743,7 @@ test('skills refuse a non-vault, unknown action and linked skill directories bef
 })
 
 test('updates recheck the file after the preview', async (t) => {
-	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { skillChanges, applyChanges } = await import('../dist/skills.js')
 	const { folder, write, read, baseUrl } = await fixture(t)
 	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
 	write(
@@ -682,7 +753,7 @@ test('updates recheck the file after the preview', async (t) => {
 	const changes = await skillChanges(folder, config)
 	assert.equal(changes[0].status, 'outdated')
 	write('AGENTS.md', 'New work')
-	assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+	assert.throws(() => applyChanges(folder, changes), { code: 'SKILL_CHANGED' })
 	assert.equal(read('AGENTS.md'), 'New work')
 })
 
@@ -750,14 +821,14 @@ test('generated guides keep multiline metadata out of instructions and reject un
 })
 
 test('an edit late in the preview prevents earlier files from being installed', async (t) => {
-	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { skillChanges, applyChanges } = await import('../dist/skills.js')
 	const { folder, write, read, baseUrl } = await fixture(t)
 	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
 	write('Story.md', '# A book')
 	const changes = await skillChanges(folder, config)
 	const path = changes.at(-1).path
 	write(path, 'Local changes')
-	assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+	assert.throws(() => applyChanges(folder, changes), { code: 'SKILL_CHANGED' })
 	assert.equal(read(path), 'Local changes')
 	assert.equal(existsSync(join(folder, 'AGENTS.md')), false)
 })
@@ -797,7 +868,7 @@ test('after migration the legacy 0.4 story guide and continuity skill are recogn
 
 test('editing the guide during staging keeps the new work and removes the temporary file', async (t) => {
 	const { default: fs } = await import('node:fs')
-	const { skillChanges, applySkills } = await import('../dist/skills.js')
+	const { skillChanges, applyChanges } = await import('../dist/skills.js')
 	const { folder, write, read, baseUrl } = await fixture(t)
 	const config = { version: 1, baseUrl, scope: { kind: 'story', storyId: 's' } }
 	write(
@@ -812,7 +883,9 @@ test('editing the guide during staging keeps the new work and removes the tempor
 			if (String(path).startsWith(join(folder, 'AGENTS.md.')))
 				save(join(folder, 'AGENTS.md'), 'Concurrent edit')
 		}
-		assert.throws(() => applySkills(folder, changes), { code: 'SKILL_CHANGED' })
+		assert.throws(() => applyChanges(folder, changes), {
+			code: 'SKILL_CHANGED',
+		})
 	} finally {
 		fs.writeFileSync = save
 	}
