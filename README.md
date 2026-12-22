@@ -574,8 +574,9 @@ translations to a draft.
 New entries are drafts until released. A taken name fails with
 CONFLICT. A translation names fields by their original titles and needs the
 universe translated into that language first. An image field takes only a
-`translatedTitle`, its caption and alt text in that language; its image stays
-the original's:
+`translatedTitle`, its caption and alt text in that language. The edition's
+image is left as it is: the original's, unless the translation holds its own
+copy (see image lines above):
 
 ```json
 {
