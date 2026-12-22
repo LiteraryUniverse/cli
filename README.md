@@ -573,9 +573,23 @@ translations to a draft.
 
 New entries are drafts until released. A taken name fails with
 CONFLICT. A translation names fields by their original titles and needs the
-universe translated into that language first. `lu series save` takes the
-version `lu series` reported, 0 for a new series, and fails with
-VERSION_CONFLICT when the series changed meanwhile.
+universe translated into that language first. An image field takes only a
+`translatedTitle`, its caption and alt text in that language. The edition's
+image is left as it is: the original's, unless the translation holds its own
+copy (see image lines above):
+
+```json
+{
+  "name": "The Ark of the Covenant",
+  "fields": [
+    { "title": "חומר", "translatedTitle": "Material", "text": "Acacia wood" },
+    { "title": "הארון בציור", "translatedTitle": "The Ark, painted" }
+  ]
+}
+```
+
+`lu series save` takes the version `lu series` reported, 0 for a new series,
+and fails with VERSION_CONFLICT when the series changed meanwhile.
 
 Every write prints its plan as JSON on stderr before sending it. Removals,
 deletions, entry creation and series saves are never retried; run them again
