@@ -232,7 +232,7 @@ contacting the server.
 | `CLAUDE.md` | `@AGENTS.md`, so Claude Code reads the same instructions. |
 | `RULES.md`, `HISTORY.md` | Not written by `lu init`: `AGENTS.md` asks the agent to keep them. `RULES.md` holds what you have settled (viewpoint, tense, voice, naming); `HISTORY.md` is a dated log of what was done, decided and left open. A new session reads both, so sessions can stay short. Sync leaves them alone. |
 | `.claude/skills/*/SKILL.md` | Local writing and review skills, including revision impact in `continuity-check`. The `writing-feedback` skill can also request hosted instructions. The `encyclopedia-check` skill compares local text by default and can check saved LU drafts on request. |
-| `.mcp.json` | Starts `lu mcp` for Claude Code and T3 Code. |
+| `.mcp.json` | Starts `lu-workspace mcp` for Claude Code and T3 Code. |
 | `.claude/settings.json` | Pre-approves the `literary-universe` MCP server for Claude Code (merged into an existing file). |
 | `.codex/config.toml` | The same MCP server for Codex in a trusted folder. |
 | `.gitignore` | Ignores `.lu/lock`. |
@@ -251,12 +251,38 @@ Agent setup:
 - Claude Code and T3 Code read `.mcp.json`. Claude Code asks once to trust the
   folder; `.claude/settings.json` then enables the server without a prompt.
 - Codex reads `.codex/config.toml` once the folder is trusted. For an untrusted
-  folder, register the server globally: `codex mcp add literary-universe -- lu mcp`.
+  folder, register the server globally: `codex mcp add literary-universe -- lu-workspace mcp`.
 - For any other MCP client, run `lu mcp` as a stdio server. `--tools` or
   `LU_MCP_TOOLS` selects categories and tools, for example
   `lu mcp --tools stories,stories-write,publish`; `publish` is opt-in. The server
   logs to stderr only and answers tool calls with a sign-in hint until
   `lu login` has run (or `LU_TOKEN` is set).
+
+### Use the workspace CLI when another copy of lu is installed
+
+The package installs both `lu` and `lu-workspace`. They run the same code.
+New story and universe folders use `lu-workspace` so an older system `lu`
+cannot take over the agent's MCP connection. Each collaborator needs the
+updated CLI on the agent's PATH. Check `lu-workspace --version` in the
+agent's environment. If the command is missing, add the installation's bin
+directory to PATH and restart the agent. On Omarchy the writer edition
+installs it in `~/.local/bin`.
+
+For an existing workspace, run these from its root or add `--directory <folder>`.
+
+```sh
+lu-workspace mcp upgrade         # preview
+lu-workspace mcp upgrade --yes   # apply
+```
+
+This works offline and leaves drafts alone. It changes only the command in
+unmodified `.mcp.json` and `.codex/config.toml` files generated for this
+deployment. Missing files stay missing. For files listed under `customized`,
+check the Literary Universe server entry yourself. Change its command from
+`lu` to `lu-workspace` and keep the arguments, including `--url`. Restart the
+agent to pick up the change. To update the agent's shell instructions too,
+review the writing guidance as described below, using `lu-workspace` in place
+of `lu`.
 
 ### Update writing skills without syncing drafts
 

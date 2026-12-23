@@ -8,7 +8,8 @@
     "node": ">=26"
   },
   "bin": {
-    "lu": "dist/main.js"
+    "lu": "dist/main.js",
+    "lu-workspace": "dist/main.js"
   },
   "files": [
     "dist",

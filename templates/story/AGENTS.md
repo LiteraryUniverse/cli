@@ -21,6 +21,10 @@ with their writing.
 Notes without `lu_kind` in their frontmatter are not synced; the author can
 keep their own notes here.
 
+Use `lu-workspace` for `lu` commands in this guide and the writing skills.
+It runs the workspace CLI even when an older `lu` comes first on PATH.
+If it is missing, ask the author to update the CLI and check the agent's PATH.
+
 For every CLI command in this folder, append `--url` with the deployment URL in the
 `literary-universe` server's arguments in `.mcp.json`, even when `LU_BASE_URL`
 is set. The folder’s MCP server already includes this option.
