@@ -5,7 +5,7 @@ description: Compare an encyclopedia entry with local chapters, or check saved L
 
 # Encyclopedia check
 
-Run `lu status`. In a local review, use `continuity-check` with the selected
+Run `lu-workspace status`. In a local review, use `continuity-check` with the selected
 chapters and entry. Ask for missing text or say what you skipped. Quote gaps
 separately from contradictions. Never sync or edit during a review.
 
@@ -15,8 +15,8 @@ Say which local changes the saved drafts omit. The hosted check searches
 for the entry name in the writer’s stories and has no translation selector.
 
 1. Find `lu_id` in `Universe.md` and the entry note under `Encyclopedia/`.
-   Alternatively, run `lu universes` and `lu entries <universe-id>`.
-2. Run `lu assistant universe <universe-id> --entry <entry-id>` or use
+   Alternatively, run `lu-workspace universes` and `lu-workspace entries <universe-id>`.
+2. Run `lu-workspace assistant universe <universe-id> --entry <entry-id>` or use
    `--entry-name <name>`. If the writer’s plan lacks the universe
    assistant, explain that requirement.
 3. Follow the returned `instructions` and tool mappings in `note`.

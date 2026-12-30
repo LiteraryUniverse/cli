@@ -76,3 +76,27 @@ test('local and plugin reviews agree on the hosted tasks and local skill paths',
 		}
 	}
 })
+
+test('project setup uses the workspace CLI before the local guide exists', () => {
+	const setup = read('plugin/skills/setup-project/SKILL.md')
+	for (const command of [
+		'login',
+		'init story',
+		'init universe',
+		'mcp upgrade',
+		'mcp upgrade --yes',
+		'skills diff',
+		'skills update --yes',
+	])
+		assert.ok(setup.includes(`lu-workspace ${command}`), command)
+	assert.doesNotMatch(setup, /^lu /m)
+})
+
+test('plugin skills route local sync through the workspace CLI', () => {
+	for (const name of skills) {
+		const text = read(`plugin/skills/${name}/SKILL.md`)
+		assert.doesNotMatch(text, /\blu sync\b/, name)
+		if (name === 'manuscript' || name === 'encyclopedia-edit')
+			assert.match(text, /`lu-workspace sync`/, name)
+	}
+})

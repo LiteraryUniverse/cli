@@ -11,11 +11,11 @@ If the writer asks what an edit breaks, use **Revision impact** in
 `continuity-check`. Otherwise, check whether they want the whole story,
 a chapter or a passage reviewed. Ask if unclear.
 
-- **Local review** — Run `lu status`. Read `Story.md`, chapter notes and
+- **Local review** — Run `lu-workspace status`. Read `Story.md`, chapter notes and
   supplied material. Skip sync. Say you left out the hosted Overview.
   If it could change your advice, offer once to read it.
 - **Hosted sources** — Only on request, use `get-story` through MCP or
-  `lu story notes <story-id>` for the Overview. Find `lu_id` in `Story.md`.
+  `lu-workspace story notes <story-id>` for the Overview. Find `lu_id` in `Story.md`.
 
 Use the writer’s stated goals to judge the draft. Look for their concept,
 theme, intended effect and ending, audience and pitch.
@@ -53,5 +53,5 @@ Wait for approval. Rewrite only those passages. After two unsuccessful
 attempts at a passage, give the writer both versions and the unresolved issue.
 
 When you write chapter text, set `ai_model: <your exact model id>` in the
-note’s frontmatter before `lu sync`. Replace any previous ID and keep
+note’s frontmatter before `lu-workspace sync`. Replace any previous ID and keep
 the field. For CLI or MCP saves, pass `--ai-model` or `aiModel`.

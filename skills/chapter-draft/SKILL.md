@@ -18,7 +18,7 @@ sources and record the draft as local.
 Before drafting, show the writer a brief that covers these points.
 
 - What changes from the start of the chapter to the end.
-- Relevant story goals from the overview (`lu story notes <story-id>`
+- Relevant story goals from the overview (`lu-workspace story notes <story-id>`
   or `get-story`).
 - Viewpoint, tense and voice from `RULES.md` and earlier chapters.
 - Where the previous chapter left each character and which threads
@@ -50,7 +50,7 @@ the entries it names and earlier chapters. Mark gaps `[?]` in the text and
 list them for the writer. Never invent canon to fill a gap.
 
 Set `ai_model: <your exact model id>` in the note’s frontmatter before
-`lu sync`, or pass `--ai-model` / `aiModel` when saving via CLI or MCP.
+`lu-workspace sync`, or pass `--ai-model` / `aiModel` when saving via CLI or MCP.
 Replace the previous model’s ID with yours. Never delete the field.
 
 ## 4. Review
@@ -81,12 +81,12 @@ publish while any markers remain.
 
 ### Decide whether to save
 
-Show every change across the notes in `lu status`. One `lu sync` can
+Show every change across the notes in `lu-workspace status`. One `lu-workspace sync` can
 send them all. Chapter text saves as a draft. On published work, warn
 that chapter titles, reading order, story details and covers can change
 for readers immediately.
 
-Run `lu sync` only if the writer approves the full list. If they hold
+Run `lu-workspace sync` only if the writer approves the full list. If they hold
 back any draft, skip sync and explain that the next sync will send it.
 
 ### Check the sync report
@@ -100,9 +100,9 @@ can succeed even when `pushed` is empty.
   Before editing or syncing again, get permission to check LU. Retrying
   too soon can create a duplicate.
 
-Verify titles and order with `lu chapters <story-id>`. It lists the first
+Verify titles and order with `lu-workspace chapters <story-id>`. It lists the first
 25 chapters. For longer stories, page through `list-chapters` via MCP.
-Check uncertain text saves with `lu draft <chapter-id>`. For translations,
+Check uncertain text saves with `lu-workspace draft <chapter-id>`. For translations,
 use `--language <locale>` on both commands and `language` on MCP calls.
 
 ### Leave one handoff

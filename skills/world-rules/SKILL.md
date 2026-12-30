@@ -9,11 +9,11 @@ Use the writer’s own words for the rule. Note what they want it to achieve.
 
 ## Gather evidence
 
-Run `lu status` and skip sync. Read every use of the rule in local
+Run `lu-workspace status` and skip sync. Read every use of the rule in local
 chapters, `Encyclopedia/` and supplied material. Say what you couldn’t check.
 
 Only on request, use `get-encyclopedia-entry` through MCP or
-`lu universe notes <universe-id>` for the writer’s plans for society and
+`lu-workspace universe notes <universe-id>` for the writer’s plans for society and
 conflicts. Find `lu_id` in `Universe.md`.
 
 ## Test the rule

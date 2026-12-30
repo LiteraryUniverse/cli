@@ -267,8 +267,37 @@ function mcpFiles(baseUrl: string, command = workspaceCommand) {
 	}
 }
 
+function matchesDeployment(value: string, baseUrl: string) {
+	const url = URL.parse(value)
+	return (
+		url &&
+		(url.protocol === 'https:' || url.protocol === 'http:') &&
+		!url.username &&
+		!url.password &&
+		!url.search &&
+		!url.hash &&
+		deployment(value) === baseUrl
+	)
+}
+
+// Both formats put the JSON-quoted URL after "--url". Reconstruct the
+// whole launcher with its original spelling before treating it as stock.
+function launcherUrl(text: string): string | undefined {
+	const token = /"--url",\s*(".*")/.exec(text)?.[1]
+	if (!token) return
+	try {
+		return JSON.parse(token)
+	} catch {
+		return undefined
+	}
+}
+
 /** Upgrade only exact copies of the old launchers for this vault, offline. */
-export async function upgradeMcp(root: string, apply: boolean) {
+export async function upgradeMcp(
+	root: string,
+	apply: boolean,
+	requestedUrl?: string,
+) {
 	const vault = await readVaultConfig(folderFiles(root))
 	if (
 		typeof vault?.baseUrl !== 'string' ||
@@ -279,16 +308,24 @@ export async function upgradeMcp(root: string, apply: boolean) {
 			'NOT_A_VAULT',
 			'Choose a story or universe folder set up by lu init',
 		)
-	// init keeps a trailing slash in --url but strips it from the vault binding.
-	const urls = [vault.baseUrl, `${vault.baseUrl}/`]
+	if (
+		requestedUrl !== undefined &&
+		!matchesDeployment(requestedUrl, vault.baseUrl)
+	)
+		fail('DEPLOYMENT_MISMATCH', 'This folder belongs to a different deployment')
 	const customized: string[] = []
 	const changes = []
 	for (const path of ['.mcp.json', '.codex/config.toml'] as const) {
 		const before = local(root, path)
 		if (before === undefined) continue
 		const text = before.replaceAll('\r\n', '\n')
-		if (urls.some((url) => mcpFiles(url)[path] === text)) continue
-		if (!urls.some((url) => mcpFiles(url, 'lu')[path] === text)) {
+		const url = launcherUrl(text)
+		if (!url || !matchesDeployment(url, vault.baseUrl)) {
+			customized.push(path)
+			continue
+		}
+		if (mcpFiles(url)[path] === text) continue
+		if (mcpFiles(url, 'lu')[path] !== text) {
 			customized.push(path)
 			continue
 		}

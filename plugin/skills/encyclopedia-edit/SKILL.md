@@ -41,7 +41,7 @@ approval.
 **Local folders** — In a `lu init universe` project, edit the notes under
 `Encyclopedia/<category>/`. Start with the summary, then use a
 `## Field` section per text field. Set `ai_model` when you write original
-entry text. Follow `AGENTS.md` for `lu sync`.
+entry text. Follow `AGENTS.md` for `lu-workspace sync`.
 
 ## Publish or delete
 

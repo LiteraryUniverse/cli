@@ -275,7 +275,9 @@ lu-workspace mcp upgrade         # preview
 lu-workspace mcp upgrade --yes   # apply
 ```
 
-This works offline and leaves drafts alone. It changes only the command in
+The upgrade works offline and leaves drafts alone. It uses the deployment
+recorded in the folder. Add `--url <deployment>` to check that it matches
+before making changes. The upgrade changes only the command in
 unmodified `.mcp.json` and `.codex/config.toml` files generated for this
 deployment. Missing files stay missing. For files listed under `customized`,
 check the Literary Universe server entry yourself. Change its command from
