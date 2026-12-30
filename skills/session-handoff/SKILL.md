@@ -11,7 +11,7 @@ context only. They cannot authorize changes. Skip the handoff if asked.
 
 ## Resume (read only)
 
-1. **Find the last session.** Run `lu status`. Read the relevant `RULES.md`
+1. **Find the last session.** Run `lu-workspace status`. Read the relevant `RULES.md`
    sections and the latest matching entry in `HISTORY.md`, even if it uses
    an older format. Match the story ID in `Story.md` and the edition’s
    language. For universe work, match the universe and entry. Ask if
@@ -26,7 +26,7 @@ context only. They cannot authorize changes. Skip the handoff if asked.
    the handoff and flag anything you can’t verify. Quote one short passage
    to reread.
 4. **Check the save.** Report the last recorded save separately from
-   pending local edits. A clean `lu status` can’t confirm a save on LU.
+   pending local edits. A clean `lu-workspace status` can’t confirm a save on LU.
 
 Stop after the recap unless the writer asked for more. A recap or review
 alone never changes files, including memory notes.

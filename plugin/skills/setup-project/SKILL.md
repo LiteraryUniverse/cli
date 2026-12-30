@@ -24,12 +24,14 @@ description: Connect Claude to Literary Universe, choose or create a story, comi
 ## Local folder
 
 Get the writer’s consent before installing the CLI, signing in or
-setting up a folder. Use Node 26 or later.
-`lu login` opens a browser and signs in separately from Claude.
+setting up a folder. Use Node 26 or later and CLI 0.8.1 or later.
+Check `lu-workspace --version` before using the CLI. If the command is
+missing, check the installation and the agent’s PATH before continuing.
+`lu-workspace login` opens a browser and signs in separately from Claude.
 
 ```sh
 npm install --global @literary-universe/cli
-lu login
+lu-workspace login
 ```
 
 Choose one command for an existing work. Add `--language` to sync one
@@ -37,8 +39,8 @@ language. An existing Obsidian vault works too. Setup adds missing files
 and leaves unrelated notes alone.
 
 ```sh
-lu init story STORY_ID --directory ./my-story
-lu init universe UNIVERSE_ID --directory ./my-universe
+lu-workspace init story STORY_ID --directory ./my-story
+lu-workspace init universe UNIVERSE_ID --directory ./my-universe
 ```
 
 - A story has `Story.md`, chapter notes like `01 Title.md` and translations
@@ -46,32 +48,40 @@ lu init universe UNIVERSE_ID --directory ./my-universe
 - A universe has `Universe.md`, `Series.md`, all stories under
   `Stories/<title>/`, `Encyclopedia/<category>/<name>.md` and `Comics/<title>.md`.
 
+## Upgrade an existing notes folder
+
+From a folder with `.lu/vault.json`, preview the launcher changes offline
+with `lu-workspace mcp upgrade`. After approval, run
+`lu-workspace mcp upgrade --yes`. Review customized launchers manually.
+Restart the agent after changing its configuration. Update the writing
+guidance separately. Rerunning `lu-workspace init` can upload drafts.
+
 ## Work in the folder
 
-Open Claude in the project folder. The folder’s `lu mcp` server adds local tools for
+Open Claude in the project folder. The folder’s `lu-workspace mcp` server adds local tools for
 covers and comic pages. Follow `AGENTS.md` and edit the notes directly.
 
 - **Review** — Skip sync and leave files untouched. Use the local
   continuity skill’s revision impact steps to compare versions.
 - **Resume** — Use the folder’s session handoff skill. A recap is read-only.
   After editing, keep handoffs local and free of frontmatter.
-- **Edit** — Run `lu status` first. Keep held drafts local. Get permission
+- **Edit** — Run `lu-workspace status` first. Keep held drafts local. Get permission
   to check unconfirmed saves with LU before editing or syncing again. Follow
   `AGENTS.md` for `ai_model` and translation limits. Flag changes that
   readers can see immediately. Get approval for the full list before sync.
-- **Update guidance** — Preview offline with `lu skills diff`. After
-  approval, run `lu skills update --yes` and check `updated`. Custom
-  files stay untouched. Rerunning `lu init` can send pending drafts.
+- **Update guidance** — Preview offline with `lu-workspace skills diff`. After
+  approval, run `lu-workspace skills update --yes` and check `updated`. Custom
+  files stay untouched.
 
 ## Planning notes
 
 LU stores story goals and universe plans online. Read them as Markdown
-in JSON with `lu story notes <story-id>` or `lu universe notes <universe-id>`.
-For requested changes, `lu story notes update` and `lu universe notes update`
+in JSON with `lu-workspace story notes <story-id>` or `lu-workspace universe notes <universe-id>`.
+For requested changes, `lu-workspace story notes update` and `lu-workspace universe notes update`
 change only supplied fields, using options like `--concept` or `--file notes.json`.
 
 ## Older projects
 
 Folders from older `lu init` or `lu pull` versions with a `chapters/`
-directory still support `lu refresh`, `lu status` and `lu push`. Once
-everything is pushed, `lu init story` for the same story switches to notes.
+directory still support `lu-workspace refresh`, `lu-workspace status` and `lu-workspace push`. Once
+everything is pushed, `lu-workspace init story` for the same story switches to notes.

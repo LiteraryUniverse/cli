@@ -399,6 +399,79 @@ test('mcp upgrade previews and replaces only stock launchers without syncing', {
 	assert.equal(requests.length, count)
 })
 
+test('writing skills use the workspace CLI even with a custom project guide', async (t) => {
+	const { write, read, folder, run } = await fixture(t)
+	write('AGENTS.md', 'My own instructions.')
+	const result = await run(['init', 'story', 'story', '--directory', folder])
+	assert.equal(result.code, 0, result.stderr)
+	assert.equal(read('AGENTS.md'), 'My own instructions.')
+	const skills = JSON.parse(result.stdout).written.filter((file) =>
+		file.endsWith('/SKILL.md'),
+	)
+	assert.ok(skills.length)
+	for (const file of skills) assert.doesNotMatch(read(file), /`lu /, file)
+	assert.match(
+		read('.claude/skills/writing-feedback/SKILL.md'),
+		/`lu-workspace status`/,
+	)
+})
+
+test('mcp upgrade checks the requested deployment and preserves the original URL spelling', {
+	timeout: 30000,
+}, async (t) => {
+	const { folder, read, write, run, requests } = await fixture(t)
+	const baseUrl = 'https://example.test/workshop'
+	const url = 'https://EXAMPLE.test:443/workshop//'
+	write(
+		'.lu/vault.json',
+		JSON.stringify({
+			version: 1,
+			baseUrl,
+			scope: { kind: 'story', storyId: 'story' },
+		}),
+	)
+	const args = ['mcp', '--url', url]
+	const json = `${JSON.stringify({ mcpServers: { 'literary-universe': { command: 'lu', args } } }, null, 2)}\n`
+	const toml = `[mcp_servers.literary-universe]\ncommand = "lu"\nargs = ${JSON.stringify(args)}\n`
+	write('.mcp.json', json)
+	write('.codex/config.toml', toml)
+	const upgrade = (...flags) =>
+		run(['mcp', 'upgrade', '--directory', folder, ...flags])
+	const preview = await upgrade()
+	assert.deepEqual(JSON.parse(preview.stdout).outdated, [
+		'.mcp.json',
+		'.codex/config.toml',
+	])
+	const refused = await upgrade('--url', `${baseUrl}/other`, '--yes')
+	assert.equal(lastError(refused).code, 'DEPLOYMENT_MISMATCH')
+	assert.equal(read('.mcp.json'), json)
+	assert.equal(read('.codex/config.toml'), toml)
+	const applied = await upgrade('--url', url, '--yes')
+	assert.equal(applied.code, 0, applied.stderr)
+	assert.equal(read('.mcp.json'), json.replace('"lu"', '"lu-workspace"'))
+	assert.equal(
+		read('.codex/config.toml'),
+		toml.replace('"lu"', '"lu-workspace"'),
+	)
+	assert.deepEqual(JSON.parse((await upgrade()).stdout).customized, [])
+	for (const bad of [
+		'not a URL',
+		'https://user@example.test/workshop',
+		`${baseUrl}?key=secret`,
+		`${baseUrl}#fragment`,
+	]) {
+		const invalid = await upgrade('--url', bad, '--yes')
+		assert.equal(lastError(invalid).code, 'DEPLOYMENT_MISMATCH')
+		assert.ok(!invalid.stderr.includes('secret'))
+		const custom = json.replace(url, bad)
+		write('.mcp.json', custom)
+		const result = await upgrade('--yes')
+		assert.deepEqual(JSON.parse(result.stdout).customized, ['.mcp.json'])
+		assert.equal(read('.mcp.json'), custom)
+	}
+	assert.equal(requests.length, 0)
+})
+
 test('lu init needs the kind without a terminal and never contacts the server for it', async () => {
 	const env = {
 		...process.env,
