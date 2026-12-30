@@ -91,3 +91,12 @@ test('project setup uses the workspace CLI before the local guide exists', () =>
 		assert.ok(setup.includes(`lu-workspace ${command}`), command)
 	assert.doesNotMatch(setup, /^lu /m)
 })
+
+test('plugin skills route local sync through the workspace CLI', () => {
+	for (const name of skills) {
+		const text = read(`plugin/skills/${name}/SKILL.md`)
+		assert.doesNotMatch(text, /\blu sync\b/, name)
+		if (name === 'manuscript' || name === 'encyclopedia-edit')
+			assert.match(text, /`lu-workspace sync`/, name)
+	}
+})
